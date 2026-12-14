@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-cobalt: #0B46C6;
+  --color-sapphire: #072B82;
+  --color-mint: #2DD4BF;
+  --color-skycyan: #38BDF8;
+  --color-crimson: #BE123C;
+  --color-canvas: #F4F7FC;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0B46C6;
+    outline-offset: 2px;
+  }
+}
+
+.cse-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.cse-gradient-text {
+  background: linear-gradient(95deg, #FFFFFF 0%, #38BDF8 45%, #2DD4BF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cse-light-dots {
+  background-image: radial-gradient(rgba(11, 70, 198, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@keyframes orbitFloatA {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(-6deg);
+  }
+  25% {
+    transform: translate3d(10px, -14px, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(16px, 4px, 0) rotate(3deg);
+  }
+  75% {
+    transform: translate3d(-6px, 12px, 0) rotate(-4deg);
+  }
+}
+
+@keyframes orbitFloatB {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(6deg);
+  }
+  25% {
+    transform: translate3d(-12px, 10px, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(-16px, -8px, 0) rotate(-3deg);
+  }
+  75% {
+    transform: translate3d(8px, -14px, 0) rotate(4deg);
+  }
+}
+
+@keyframes orbitFloatC {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(-4deg);
+  }
+  33% {
+    transform: translate3d(14px, 12px, 0) rotate(3deg);
+  }
+  66% {
+    transform: translate3d(-10px, -10px, 0) rotate(-7deg);
+  }
+}
+
+@keyframes orbitFloatD {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(8deg);
+  }
+  50% {
+    transform: translate3d(-14px, 14px, 0) rotate(-4deg);
+  }
+}
+
+.orbit-a {
+  animation: orbitFloatA 14s ease-in-out infinite;
+}
+
+.orbit-b {
+  animation: orbitFloatB 16s ease-in-out infinite;
+}
+
+.orbit-c {
+  animation: orbitFloatC 13s ease-in-out infinite;
+}
+
+.orbit-d {
+  animation: orbitFloatD 18s ease-in-out infinite;
+}
+
+.orbit-card:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

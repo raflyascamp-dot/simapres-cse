@@ -1,0 +1,765 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CalendarBlank,
+  CaretDown,
+  Certificate,
+  Funnel,
+  GlobeHemisphereEast,
+  MagnifyingGlass,
+  RocketLaunch,
+  Trophy,
+  UsersThree,
+} from '@phosphor-icons/react';
+import { useApp } from '../../context/AppContext';
+import type { CompetitionCategory, CompetitionLevel } from '../../types/simprestasi';
+import {
+  CATEGORIES,
+  LEVELS,
+  TAG_SHAPE,
+  TAG_SHAPE_SM,
+  formatDateID,
+  getDaysUntil,
+  getInitials,
+  isStudentInRecord,
+} from '../../utils/helpers';
+import { ChampionPosterBanner } from '../shared/ChampionPosterBanner';
+import { LevelBadge } from '../shared/StatusBadge';
+import { StudentChip } from '../shared/StudentChip';
+
+export const GuestPortal: React.FC = () => {
+  const {
+    db,
+    openAchievementDetail,
+    openPortfolio,
+    openAuthModal,
+    setRole,
+    setPrefilledCompetitionId,
+  } = useApp();
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedYear, setSelectedYear] = useState<string>('Semua');
+  const [selectedLevel, setSelectedLevel] = useState<CompetitionLevel | 'Semua'>('Semua');
+  const [selectedCategory, setSelectedCategory] = useState<CompetitionCategory | 'Semua'>('Semua');
+  const [studentSearch, setStudentSearch] = useState('');
+
+  const verifiedAchievements = useMemo(
+    () => db.achievements.filter((a) => a.status === 'Terverifikasi'),
+    [db.achievements]
+  );
+
+  const years = useMemo(() => {
+    const uniq = Array.from(new Set(verifiedAchievements.map((a) => String(a.year)))).sort(
+      (a, b) => Number(b) - Number(a)
+    );
+    return ['Semua', ...uniq];
+  }, [verifiedAchievements]);
+
+  const filteredAchievements = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return verifiedAchievements.filter((a) => {
+      if (selectedYear !== 'Semua' && String(a.year) !== selectedYear) return false;
+      if (selectedLevel !== 'Semua' && a.level !== selectedLevel) return false;
+      if (selectedCategory !== 'Semua' && a.category !== selectedCategory) return false;
+      if (!q) return true;
+      const memberMatch = a.pilkomMembers.some((m) => {
+        const s = db.students.find((st) => st.id === m.studentId);
+        return (
+          s?.name.toLowerCase().includes(q) ||
+          s?.username.toLowerCase().includes(q) ||
+          s?.nim.toLowerCase().includes(q)
+        );
+      });
+      return (
+        a.title.toLowerCase().includes(q) ||
+        a.competitionTitle.toLowerCase().includes(q) ||
+        a.organizer.toLowerCase().includes(q) ||
+        a.advisor.name.toLowerCase().includes(q) ||
+        (a.teamName && a.teamName.toLowerCase().includes(q)) ||
+        memberMatch
+      );
+    });
+  }, [
+    verifiedAchievements,
+    searchQuery,
+    selectedYear,
+    selectedLevel,
+    selectedCategory,
+    db.students,
+  ]);
+
+  const filteredStudents = useMemo(() => {
+    const q = studentSearch.trim().toLowerCase();
+    return db.students.filter(
+      (s) =>
+        !q ||
+        s.name.toLowerCase().includes(q) ||
+        s.username.toLowerCase().includes(q) ||
+        s.nim.includes(q) ||
+        s.angkatan.includes(q) ||
+        s.interests.some((i) => i.toLowerCase().includes(q))
+    );
+  }, [db.students, studentSearch]);
+
+  const stats = useMemo(() => {
+    const nationalOrGlobal = verifiedAchievements.filter(
+      (a) => a.level === 'Nasional' || a.level === 'Internasional'
+    ).length;
+    return {
+      totalVerified: verifiedAchievements.length,
+      nationalOrGlobal,
+    };
+  }, [verifiedAchievements]);
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Cut-out transparent PNG illustrations (piala, medali, piagam) + official competition logos
+  const floatingHeroAssets = [
+    {
+      id: 'trophy',
+      src: '/hero-assets/trophy.png',
+      alt: 'Ilustrasi Piala Juara PILKOM',
+      title: 'Lihat Juara 1 GEMASTIK — AksaraAI',
+      pos: 'top-[7%] left-[2.5%] lg:top-[8%] lg:left-[3.5%] xl:left-[6%]',
+      size: 'h-20 w-20 lg:h-28 lg:w-28 xl:h-32 xl:w-32',
+      anim: 'orbit-a',
+      depth: 'opacity-100 z-10',
+      vis: 'hidden md:flex',
+      action: () => openAchievementDetail('ach-1'),
+    },
+    {
+      id: 'gemastik',
+      src: '/hero-assets/gemastik-wordmark.png',
+      alt: 'Logo GEMASTIK Kemdiktisaintek',
+      title: 'Lihat Prestasi GEMASTIK PILKOM',
+      pos: 'top-[42%] left-[2.5%] xl:left-[4%]',
+      size: 'h-14 w-28 lg:h-16 lg:w-32 xl:h-20 xl:w-44',
+      anim: 'orbit-b',
+      depth: 'opacity-95 z-10',
+      vis: 'hidden lg:flex',
+      action: () => {
+        setSearchQuery('GEMASTIK');
+        scrollTo('hall-of-fame');
+      },
+    },
+    {
+      id: 'charter',
+      src: '/hero-assets/charter.png',
+      alt: 'Ilustrasi Piagam Penghargaan',
+      title: 'Lihat Piagam & Sertifikat — TunaNetraCode',
+      pos: 'bottom-[6%] left-[2%] lg:bottom-[9%] lg:left-[4%] xl:left-[7%]',
+      size: 'h-18 w-28 lg:h-24 lg:w-36 xl:h-28 xl:w-40',
+      anim: 'orbit-c',
+      depth: 'opacity-100 z-10',
+      vis: 'hidden md:flex',
+      action: () => openAchievementDetail('ach-2'),
+    },
+    {
+      id: 'pimnas',
+      src: '/hero-assets/pimnas39.png',
+      alt: 'Logo PIMNAS Nasional',
+      title: 'Lihat Prestasi PIMNAS PILKOM',
+      pos: 'top-[12%] left-[19%]',
+      size: 'h-12 w-32 xl:h-14 xl:w-36',
+      anim: 'orbit-d',
+      depth: 'opacity-65 blur-[0.4px] z-0',
+      vis: 'hidden xl:flex',
+      action: () => openAchievementDetail('ach-6'),
+    },
+    {
+      id: 'medal',
+      src: '/hero-assets/medal.png',
+      alt: 'Ilustrasi Medali Emas Juara',
+      title: 'Lihat Medali Internasional — APAC Cyber Cup',
+      pos: 'top-[6%] right-[2.5%] lg:top-[7%] lg:right-[4%] xl:right-[7%]',
+      size: 'h-22 w-16 lg:h-28 lg:w-20 xl:h-32 xl:w-24',
+      anim: 'orbit-b',
+      depth: 'opacity-100 z-10',
+      vis: 'hidden md:flex',
+      action: () => openAchievementDetail('ach-3'),
+    },
+    {
+      id: 'lidm',
+      src: '/hero-assets/lidm.png',
+      alt: 'Logo LIDM Kemdiktisaintek',
+      title: 'Lihat Prestasi LIDM PILKOM',
+      pos: 'top-[42%] right-[2.5%] xl:right-[4%]',
+      size: 'h-14 w-28 lg:h-16 lg:w-32 xl:h-18 xl:w-36',
+      anim: 'orbit-c',
+      depth: 'opacity-95 z-10',
+      vis: 'hidden lg:flex',
+      action: () => {
+        setSearchQuery('LIDM');
+        scrollTo('hall-of-fame');
+      },
+    },
+    {
+      id: 'pkm',
+      src: '/hero-assets/pkm.png',
+      alt: 'Logo PKM Program Kreativitas Mahasiswa',
+      title: 'Lihat Prestasi PKM PILKOM',
+      pos: 'bottom-[6%] right-[2.5%] lg:bottom-[10%] lg:right-[4%] xl:right-[8%]',
+      size: 'h-16 w-28 lg:h-20 lg:w-32 xl:h-22 xl:w-36',
+      anim: 'orbit-a',
+      depth: 'opacity-100 z-10',
+      vis: 'hidden md:flex',
+      action: () => {
+        setSearchQuery('PKM');
+        scrollTo('hall-of-fame');
+      },
+    },
+    {
+      id: 'satriadata',
+      src: '/hero-assets/satriadata.png',
+      alt: 'Logo Satria Data Nasional',
+      title: 'Lihat Hall of Fame Data & AI',
+      pos: 'top-[10%] right-[19%]',
+      size: 'h-20 w-20 xl:h-24 xl:w-24',
+      anim: 'orbit-d',
+      depth: 'opacity-65 blur-[0.4px] z-0',
+      vis: 'hidden xl:flex',
+      action: () => scrollTo('hall-of-fame'),
+    },
+  ];
+
+  return (
+    <div className="space-y-14 pb-16">
+      {/* HERO SECTION: PURE WHITE CLEAN CANVAS WITH BOXLESS FLOATING PNGS */}
+      <section className="relative flex min-h-[520px] items-center justify-center overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-white via-white to-[#F4F7FC] px-4 py-14 sm:min-h-[620px] sm:px-6 lg:min-h-[580px]">
+        {/* Subtle ambient dots & soft corner glow */}
+        <div className="cse-light-dots pointer-events-none absolute inset-0 opacity-65" />
+        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#0B46C6]/[0.04] blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 bottom-8 h-72 w-72 rounded-full bg-[#2DD4BF]/[0.07] blur-3xl" />
+
+        {/* Orbiting Cut-out PNG Awards & Competition Logos (No Boxes) */}
+        {floatingHeroAssets.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={item.action}
+            title={item.title}
+            className={`orbit-card group absolute items-center justify-center bg-transparent p-0 transition-all duration-300 hover:z-30 hover:scale-110 hover:opacity-100 hover:blur-none ${item.pos} ${item.size} ${item.anim} ${item.depth} ${item.vis}`}
+          >
+            <img
+              src={item.src}
+              alt={item.alt}
+              className="h-full w-full object-contain drop-shadow-[0_12px_20px_rgba(7,43,130,0.16)] transition-all group-hover:drop-shadow-[0_18px_28px_rgba(11,70,198,0.28)]"
+            />
+          </button>
+        ))}
+
+        {/* Central Focal Hero Stack */}
+        <div className="relative z-20 mx-auto flex max-w-2xl flex-col items-center text-center">
+          {/* 2-Line Centered Headline with 2 Inline Cut-out PNG Emblems (No Boxes) */}
+          <h1 className="font-[Poppins] text-3xl font-extrabold leading-[1.15] tracking-tight text-slate-900 sm:text-5xl">
+            <span className="block">Etalase Prestasi &amp;</span>
+            <span className="mt-1.5 inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+              <span className="text-[#0B46C6]">Talenta Juara</span>
+              <span className="inline-flex items-center -space-x-1.5 align-middle">
+                <button
+                  type="button"
+                  onClick={() => openAchievementDetail('ach-1')}
+                  title="Lihat Prestasi GEMASTIK"
+                  className="h-9 w-9 -rotate-6 bg-transparent transition-transform hover:z-10 hover:scale-110 sm:h-11 sm:w-11"
+                >
+                  <img
+                    src="/hero-assets/gemastik-icon.png"
+                    alt="GEMASTIK"
+                    className="h-full w-full object-contain drop-shadow-md"
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAchievementDetail('ach-4')}
+                  title="Lihat Prestasi COMPFEST"
+                  className="h-9 w-9 rotate-6 bg-transparent transition-transform hover:z-10 hover:scale-110 sm:h-11 sm:w-11"
+                >
+                  <img
+                    src="/hero-assets/compfest.png"
+                    alt="COMPFEST"
+                    className="h-full w-full object-contain drop-shadow-md"
+                  />
+                </button>
+              </span>
+            </span>
+          </h1>
+
+          <p className="mt-4 max-w-lg text-xs leading-relaxed text-slate-500 sm:text-sm">
+            Pendataan delegasi lomba, arsip sertifikat terverifikasi, portofolio mahasiswa, dan
+            rekognisi konversi SKS Prodi Pendidikan Ilmu Komputer FPMIPA UPI.
+          </p>
+
+          {/* Opsi A: Center Live Stats Strip (asymmetric cut corners, non-capsule) */}
+          <div
+            className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-tl-2xl rounded-br-2xl rounded-tr-sm rounded-bl-sm border border-slate-200 bg-white px-5 py-3 text-xs font-semibold text-slate-700 shadow-[0_10px_30px_rgba(11,70,198,0.08)] sm:py-2.5"
+            aria-label="Statistik capaian prodi PILKOM"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Trophy size={16} weight="fill" className="text-amber-500" aria-hidden="true" />
+              <strong className="text-slate-900">{stats.totalVerified}</strong> Prestasi
+              Terverifikasi
+            </span>
+            <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5">
+              <GlobeHemisphereEast
+                size={16}
+                weight="fill"
+                className="text-[#0B46C6]"
+                aria-hidden="true"
+              />
+              <strong className="text-slate-900">{stats.nationalOrGlobal}</strong> Nasional &amp;
+              Global
+            </span>
+            <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5">
+              <UsersThree size={16} weight="fill" className="text-teal-600" aria-hidden="true" />
+              <strong className="text-slate-900">{db.students.length}</strong> Talenta PILKOM
+            </span>
+          </div>
+
+          {/* Primary & Secondary CTAs */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={openAuthModal}
+              className="inline-flex items-center gap-2 rounded-tl-xl rounded-br-xl rounded-tr-[4px] rounded-bl-[4px] bg-[#072B82] px-6 py-3 text-xs font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#0B46C6] sm:text-sm"
+            >
+              <RocketLaunch size={17} weight="fill" aria-hidden="true" />
+              Masuk / Laporkan Prestasi
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('hall-of-fame')}
+              className="inline-flex items-center gap-1.5 rounded-tl-xl rounded-br-xl rounded-tr-[4px] rounded-bl-[4px] border border-slate-300 bg-white px-5 py-3 text-xs font-bold text-slate-800 transition-colors hover:border-[#0B46C6] hover:text-[#0B46C6] sm:text-sm"
+            >
+              Jelajahi Hall of Fame
+            </button>
+          </div>
+
+          {/* Compact Mobile Floating PNG Strip (< md only, no boxes) */}
+          <div className="mt-7 flex items-center justify-center gap-4 md:hidden">
+            {[
+              { src: '/hero-assets/trophy.png', alt: 'Piala', id: 'ach-1' },
+              { src: '/hero-assets/gemastik-icon.png', alt: 'GEMASTIK', id: 'ach-1' },
+              { src: '/hero-assets/medal.png', alt: 'Medali', id: 'ach-3' },
+              { src: '/hero-assets/charter.png', alt: 'Piagam', id: 'ach-2' },
+            ].map((m, idx) => (
+              <button
+                key={m.alt}
+                type="button"
+                onClick={() => openAchievementDetail(m.id)}
+                aria-label={m.alt}
+                className={`h-12 w-12 bg-transparent transition-transform active:scale-95 ${
+                  idx % 2 === 0 ? '-rotate-6' : 'rotate-6'
+                }`}
+              >
+                <img
+                  src={m.src}
+                  alt={m.alt}
+                  className="h-full w-full object-contain drop-shadow-md"
+                />
+              </button>
+            ))}
+          </div>
+
+          {/* Bottom Centered Scroll Cue */}
+          <button
+            type="button"
+            onClick={() => scrollTo('hall-of-fame')}
+            aria-label="Gulir ke Hall of Fame"
+            className="mt-9 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition-all hover:translate-y-0.5 hover:border-[#0B46C6] hover:text-[#0B46C6]"
+          >
+            <CaretDown size={18} weight="bold" />
+          </button>
+        </div>
+      </section>
+
+      {/* HALL OF FAME: ETALASE PRESTASI TERVERIFIKASI */}
+      <section id="hall-of-fame" className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <h2 className="font-[Poppins] text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              Hall of Fame Mahasiswa PILKOM
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Menampilkan capaian berstatus <strong>Terverifikasi</strong> yang dirangkai otomatis
+              menjadi kartu CSE Champions. Klik nama mahasiswa untuk membuka portofolio lengkapnya.
+            </p>
+          </div>
+        </div>
+
+        {/* Filter Bar */}
+        <div className="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs md:grid-cols-12">
+          <div className="relative md:col-span-5">
+            <label htmlFor="hof-search" className="sr-only">
+              Cari prestasi, lomba, atau nama mahasiswa
+            </label>
+            <MagnifyingGlass
+              size={18}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+            <input
+              id="hof-search"
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari judul karya, lomba, tim, @username, atau dosen..."
+              className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="hof-year" className="sr-only">
+              Filter Tahun
+            </label>
+            <select
+              id="hof-year"
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] px-3 py-2.5 text-sm font-medium text-slate-800"
+            >
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y === 'Semua' ? 'Semua Tahun' : `Tahun ${y}`}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="hof-level" className="sr-only">
+              Filter Tingkat Lomba
+            </label>
+            <select
+              id="hof-level"
+              value={selectedLevel}
+              onChange={(e) => setSelectedLevel(e.target.value as CompetitionLevel | 'Semua')}
+              className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] px-3 py-2.5 text-sm font-medium text-slate-800"
+            >
+              <option value="Semua">Semua Tingkat</option>
+              {LEVELS.map((lvl) => (
+                <option key={lvl} value={lvl}>
+                  {lvl}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-3">
+            <label htmlFor="hof-category" className="sr-only">
+              Filter Kategori Lomba
+            </label>
+            <div className="relative">
+              <Funnel
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <select
+                id="hof-category"
+                value={selectedCategory}
+                onChange={(e) =>
+                  setSelectedCategory(e.target.value as CompetitionCategory | 'Semua')
+                }
+                className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] py-2.5 pl-9 pr-3 text-sm font-medium text-slate-800"
+              >
+                <option value="Semua">Semua Kategori</option>
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Grid of Verified Achievements */}
+        {filteredAchievements.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <p className="text-sm font-semibold text-slate-700">
+              Tidak ditemukan prestasi yang cocok dengan filter saat ini.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedYear('Semua');
+                setSelectedLevel('Semua');
+                setSelectedCategory('Semua');
+              }}
+              className="mt-3 rounded-xl bg-[#0B46C6] px-4 py-2 text-xs font-bold text-white"
+            >
+              Reset Filter
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {filteredAchievements.map((ach) => (
+              <article
+                key={ach.id}
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#0B46C6]/40 hover:shadow-lg"
+              >
+                <div>
+                  {/* Automatic CSE Champions Poster Card (Student Almet Photos + Custom Template) */}
+                  <ChampionPosterBanner
+                    achievement={ach}
+                    onOpenDetail={() => openAchievementDetail(ach.id)}
+                  />
+
+                  <div className="p-5">
+                    <span
+                      className={`inline-block bg-[#072B82] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white ${TAG_SHAPE_SM}`}
+                    >
+                      {ach.category}
+                    </span>
+                    <h3 className="mt-2 line-clamp-2 text-base font-extrabold text-slate-900">
+                      {ach.title}
+                    </h3>
+                    <p className="mt-1 text-xs font-semibold text-[#0B46C6]">
+                      {ach.competitionTitle}
+                    </p>
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                      {ach.summary}
+                    </p>
+
+                    {/* Clickable PILKOM Members */}
+                    <div className="mt-4">
+                      <p className="mb-1.5 text-[11px] font-semibold text-slate-400">
+                        Anggota PILKOM (klik untuk portofolio):
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {ach.pilkomMembers
+                          .filter((m) => m.confirmationStatus !== 'Ditolak')
+                          .map((m) => (
+                            <StudentChip
+                              key={m.studentId}
+                              studentId={m.studentId}
+                              compact
+                            />
+                          ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-5 py-3">
+                  <span className="truncate pr-2 text-[11px] text-slate-500">
+                    Pembimbing: <strong className="text-slate-700">{ach.advisor.name}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openAchievementDetail(ach.id)}
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[#0B46C6] hover:underline"
+                  >
+                    <Certificate size={15} aria-hidden="true" />
+                    Sertifikat
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* DIREKTORI PORTOFOLIO MAHASISWA PILKOM */}
+      <section id="direktori-mahasiswa" className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs sm:p-8">
+          <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <div>
+              <h2 className="font-[Poppins] text-2xl font-extrabold text-slate-900">
+                Direktori Talenta &amp; Portofolio Mahasiswa
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Setiap akun mahasiswa PILKOM otomatis merekam seluruh prestasi terverifikasi sebagai
+                portofolio digital siap pakai.
+              </p>
+            </div>
+            <div className="relative w-full md:w-72">
+              <label htmlFor="student-dir-search" className="sr-only">
+                Cari akun mahasiswa PILKOM
+              </label>
+              <MagnifyingGlass
+                size={16}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                id="student-dir-search"
+                type="text"
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+                placeholder="Cari nama, @username, NIM, minat..."
+                className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] py-2 pl-9 pr-3 text-xs text-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredStudents.map((stu) => {
+              const count = verifiedAchievements.filter(
+                (a) => a.submitterStudentId === stu.id || isStudentInRecord(a, stu.id, true)
+              ).length;
+              return (
+                <button
+                  key={stu.id}
+                  type="button"
+                  onClick={() => openPortfolio(stu.id)}
+                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#F4F7FC]/60 p-4 text-left transition-all hover:border-[#0B46C6]/50 hover:bg-white hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        {stu.photoUrl ? (
+                          <div className="flex h-12 w-12 shrink-0 items-end justify-center overflow-hidden rounded-xl bg-gradient-to-b from-[#0B46C6] to-[#2DD4BF]">
+                            <img
+                              src={stu.photoUrl}
+                              alt={stu.name}
+                              className="h-full w-full object-contain object-bottom"
+                            />
+                          </div>
+                        ) : (
+                          <div
+                            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${stu.avatarGradient} text-sm font-extrabold text-white`}
+                          >
+                            {getInitials(stu.name)}
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-sm font-bold text-slate-900 group-hover:text-[#0B46C6]">
+                            {stu.name}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            @{stu.username} • {stu.nim} (Angk. {stu.angkatan})
+                          </p>
+                        </div>
+                      </div>
+                      <ArrowUpRight
+                        size={16}
+                        className="shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0B46C6]"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="mt-3 line-clamp-2 text-xs text-slate-600">{stu.bio}</p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-200/70 pt-3">
+                    <div className="flex flex-wrap gap-1">
+                      {stu.interests.slice(0, 2).map((int) => (
+                        <span
+                          key={int}
+                          className={`bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-white ${TAG_SHAPE_SM}`}
+                        >
+                          {int}
+                        </span>
+                      ))}
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1 bg-[#0B46C6] px-2.5 py-0.5 text-[11px] font-bold text-white ${TAG_SHAPE}`}
+                    >
+                      <Trophy size={12} weight="fill" aria-hidden="true" />
+                      {count} Prestasi
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* PAPAN INFORMASI LOMBA */}
+      <section id="info-lomba" className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-[Poppins] text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              Info Lomba &amp; Kesempatan Delegasi
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Kompetisi rekomendasi Prodi PILKOM. Login sebagai mahasiswa untuk langsung
+              mendaftarkan delegasi tim maupun individu.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {db.competitions.map((comp) => {
+            const daysLeft = getDaysUntil(comp.deadline);
+            const urgent = daysLeft >= 0 && daysLeft <= 10;
+            return (
+              <div
+                key={comp.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition-all hover:border-[#0B46C6]/40 hover:shadow-md"
+              >
+                <div>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <LevelBadge level={comp.level} />
+                      <span
+                        className={`bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-white ${TAG_SHAPE_SM}`}
+                      >
+                        {comp.category}
+                      </span>
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 text-[11px] font-extrabold ${TAG_SHAPE_SM} ${
+                        !comp.isOpen || daysLeft < 0
+                          ? 'bg-slate-600 text-white'
+                          : urgent
+                            ? 'bg-[#BE123C] text-white'
+                            : 'bg-emerald-700 text-white'
+                      }`}
+                    >
+                      {!comp.isOpen || daysLeft < 0
+                        ? 'Ditutup'
+                        : daysLeft === 0
+                          ? 'Tutup Hari Ini'
+                          : `H-${daysLeft}`}
+                    </span>
+                  </div>
+
+                  <h3 className="text-base font-extrabold text-slate-900">{comp.title}</h3>
+                  <p className="mt-0.5 text-xs font-semibold text-[#0B46C6]">{comp.organizer}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600">{comp.description}</p>
+                </div>
+
+                <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
+                  <div className="flex items-center justify-between text-xs text-slate-500">
+                    <span className="inline-flex items-center gap-1">
+                      <CalendarBlank size={14} aria-hidden="true" />
+                      Tenggat: <strong className="text-slate-800">{formatDateID(comp.deadline)}</strong>
+                    </span>
+                    <a
+                      href={comp.guideUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-[#0B46C6] hover:underline"
+                    >
+                      Panduan
+                    </a>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!comp.isOpen}
+                    onClick={() => {
+                      setPrefilledCompetitionId(comp.id);
+                      setRole('mahasiswa');
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0B46C6] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#072B82] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                  >
+                    Daftarkan Delegasi PILKOM
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+};
