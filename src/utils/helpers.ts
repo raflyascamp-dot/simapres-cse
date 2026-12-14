@@ -20,6 +20,7 @@ export const CATEGORIES: CompetitionCategory[] = [
   'Media Pembelajaran & EdTech',
   'Bisnis Digital & Inovasi',
   'Keamanan Siber & Jaringan',
+  'Olimpiade & Kebahasaan',
   'Non-Akademik',
 ];
 
@@ -29,6 +30,9 @@ export const RANKS: PlacementRank[] = [
   'Juara 1',
   'Juara 2',
   'Juara 3',
+  'Medali Emas',
+  'Medali Perak',
+  'Medali Perunggu',
   'Juara Harapan',
   'Finalis',
   'Penghargaan Khusus',
@@ -59,11 +63,18 @@ export function isEligibleForSksConversion(achievement: Achievement): {
       reason: 'Prestasi belum berstatus Terverifikasi oleh Dosbim/Admin.',
     };
   }
-  const eligibleRanks: PlacementRank[] = ['Juara 1', 'Juara 2', 'Juara 3'];
+  const eligibleRanks: PlacementRank[] = [
+    'Juara 1',
+    'Juara 2',
+    'Juara 3',
+    'Medali Emas',
+    'Medali Perak',
+    'Medali Perunggu',
+  ];
   if (!eligibleRanks.includes(achievement.rank)) {
     return {
       eligible: false,
-      reason: 'Rekognisi SKS khusus untuk capaian Juara 1, Juara 2, atau Juara 3.',
+      reason: 'Rekognisi SKS khusus untuk capaian Juara 1-3 atau Medali Emas/Perak/Perunggu.',
     };
   }
   if (achievement.level !== 'Nasional') {
@@ -98,10 +109,13 @@ export function getStatusBadgeClasses(status: VerificationStatus | RecognitionSt
 export function getRankBadgeClasses(rank: PlacementRank): string {
   switch (rank) {
     case 'Juara 1':
+    case 'Medali Emas':
       return 'bg-amber-500 text-slate-950 border-amber-600';
     case 'Juara 2':
+    case 'Medali Perak':
       return 'bg-slate-700 text-white border-slate-800';
     case 'Juara 3':
+    case 'Medali Perunggu':
       return 'bg-orange-600 text-white border-orange-700';
     default:
       return 'bg-[#072B82] text-white border-[#051E5E]';

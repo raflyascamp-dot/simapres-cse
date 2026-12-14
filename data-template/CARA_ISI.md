@@ -34,6 +34,7 @@ Tidak wajib pakai CSV ini — kamu juga boleh langsung:
 - `Media Pembelajaran & EdTech`
 - `Bisnis Digital & Inovasi`
 - `Keamanan Siber & Jaringan`
+- `Olimpiade & Kebahasaan`
 - `Non-Akademik`
 
 ### `tingkat`
@@ -45,6 +46,9 @@ Tidak wajib pakai CSV ini — kamu juga boleh langsung:
 - `Juara 1`
 - `Juara 2`
 - `Juara 3`
+- `Medali Emas`
+- `Medali Perak`
+- `Medali Perunggu`
 - `Juara Harapan`
 - `Finalis`
 - `Penghargaan Khusus`

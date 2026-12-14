@@ -7,6 +7,7 @@ export type CompetitionCategory =
   | 'Media Pembelajaran & EdTech'
   | 'Bisnis Digital & Inovasi'
   | 'Keamanan Siber & Jaringan'
+  | 'Olimpiade & Kebahasaan'
   | 'Non-Akademik';
 
 export type CompetitionLevel = 'Regional' | 'Nasional' | 'Internasional';
@@ -19,6 +20,9 @@ export type PlacementRank =
   | 'Juara 1'
   | 'Juara 2'
   | 'Juara 3'
+  | 'Medali Emas'
+  | 'Medali Perak'
+  | 'Medali Perunggu'
   | 'Juara Harapan'
   | 'Finalis'
   | 'Penghargaan Khusus';

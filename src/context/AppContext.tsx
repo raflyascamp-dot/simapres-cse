@@ -13,8 +13,8 @@ import type {
   VerificationStatus,
 } from '../types/simprestasi';
 
-const STORAGE_KEY = 'simprestasi_pilkom_db_v3';
-const SESSION_KEY = 'simprestasi_pilkom_session_v3';
+const STORAGE_KEY = 'simprestasi_pilkom_db_v4';
+const SESSION_KEY = 'simprestasi_pilkom_session_v4';
 
 interface ToastItem {
   id: string;

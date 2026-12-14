@@ -32,7 +32,9 @@ export const StudentPortfolioModal: React.FC = () => {
       (a.submitterStudentId === student.id || isStudentInRecord(a, student.id, true))
   );
 
-  const goldCount = verifiedAchievements.filter((a) => a.rank === 'Juara 1').length;
+  const goldCount = verifiedAchievements.filter(
+    (a) => a.rank === 'Juara 1' || a.rank === 'Medali Emas'
+  ).length;
   const nationalIntlCount = verifiedAchievements.filter(
     (a) => a.level === 'Nasional' || a.level === 'Internasional'
   ).length;

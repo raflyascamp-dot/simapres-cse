@@ -1,4 +1,5 @@
 import type { SimprestasiDatabase } from '../types/simprestasi';
+import { buildCertificateSvgDataUrl, buildEventPhotoSvgDataUrl } from '../utils/helpers';
 
 export const SEED_DATABASE: SimprestasiDatabase = {
   students: [
@@ -343,6 +344,55 @@ export const SEED_DATABASE: SimprestasiDatabase = {
     },
   ],
   delegations: [],
-  achievements: [],
+  achievements: [
+    {
+      id: 'ach-1',
+      title: 'Cabang Bahasa Inggris (Jenjang Mahasiswa)',
+      competitionTitle: 'National Young Scientist Innovation 2026 (NYSI)',
+      organizer: 'Pusat Olimpiade Sains Indonesia (POSI)',
+      category: 'Olimpiade & Kebahasaan',
+      level: 'Nasional',
+      rank: 'Medali Emas',
+      year: 2026,
+      achievedAt: '2026-09-08',
+      participationType: 'Individu',
+      submitterStudentId: 'stu-1',
+      pilkomMembers: [
+        {
+          studentId: 'stu-1',
+          roleInTeam: 'Ketua',
+          confirmationStatus: 'Dikonfirmasi',
+          confirmedAt: '2026-09-09T09:00:00Z',
+        },
+      ],
+      externalMembers: [],
+      advisor: {
+        type: 'external',
+        name: 'Mandiri (Prodi PILKOM UPI)',
+        institution: 'Pendidikan Ilmu Komputer FPMIPA UPI',
+      },
+      certificateFile: 'sertifikat-nysi-2026-tuska.pdf',
+      certificatePreview: buildCertificateSvgDataUrl({
+        recipient: 'Tuska Pratama',
+        rank: 'MEDALI EMAS',
+        competition: 'National Young Scientist Innovation 2026 (NYSI) — Bahasa Inggris',
+        organizer: 'Pusat Olimpiade Sains Indonesia (POSI)',
+        level: 'Tingkat Nasional',
+        year: 2026,
+      }),
+      charterFile: 'piagam-medali-emas-nysi-2026.pdf',
+      photoFile: 'tuska.png',
+      photoPreview: buildEventPhotoSvgDataUrl({
+        title: 'Medali Emas NYSI 2026',
+        subtitle: 'Tuska Pratama • Cabang Bahasa Inggris (POSI)',
+        accentHex: '#2DD4BF',
+      }),
+      summary:
+        'Meraih Medali Emas pada kompetisi National Young Scientist Innovation 2026 (NYSI) cabang Bahasa Inggris jenjang mahasiswa yang diselenggarakan oleh Pusat Olimpiade Sains Indonesia (POSI).',
+      status: 'Terverifikasi',
+      verifiedBy: 'Admin Prodi PILKOM',
+      createdAt: '2026-09-09T09:00:00Z',
+    },
+  ],
   recognitions: [],
 };
