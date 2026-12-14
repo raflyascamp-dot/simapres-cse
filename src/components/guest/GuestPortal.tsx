@@ -525,7 +525,7 @@ export const GuestPortal: React.FC = () => {
                       <p className="mb-1.5 text-[11px] font-semibold text-slate-400">
                         Anggota PILKOM (klik untuk portofolio):
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="grid grid-cols-2 gap-2">
                         {ach.pilkomMembers
                           .filter((m) => m.confirmationStatus !== 'Ditolak')
                           .map((m) => (
@@ -533,6 +533,7 @@ export const GuestPortal: React.FC = () => {
                               key={m.studentId}
                               studentId={m.studentId}
                               compact
+                              fullWidth
                             />
                           ))}
                       </div>

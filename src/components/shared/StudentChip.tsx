@@ -10,6 +10,7 @@ interface StudentChipProps {
   confirmationStatus?: MemberConfirmationStatus;
   showConfirmation?: boolean;
   compact?: boolean;
+  fullWidth?: boolean;
 }
 
 export const StudentChip: React.FC<StudentChipProps> = ({
@@ -18,13 +19,14 @@ export const StudentChip: React.FC<StudentChipProps> = ({
   confirmationStatus,
   showConfirmation = false,
   compact = false,
+  fullWidth = false,
 }) => {
   const { db, openPortfolio } = useApp();
   const student = getStudentFromList(db.students, studentId);
 
   if (!student) {
     return (
-      <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-500">
+      <span className="inline-flex items-center rounded-tl-xl rounded-br-xl rounded-tr-[3px] rounded-bl-[3px] border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-500">
         Akun Mahasiswa ({studentId})
       </span>
     );
@@ -34,15 +36,15 @@ export const StudentChip: React.FC<StudentChipProps> = ({
     <button
       type="button"
       onClick={() => openPortfolio(student.id)}
-      title={`Buka Portofolio ${student.name} (@${student.username})`}
-      className={`group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white text-left transition-all hover:border-[#0B46C6]/50 hover:bg-blue-50/40 hover:shadow-xs ${
-        compact ? 'px-2.5 py-1' : 'px-3 py-1.5'
-      }`}
+      title={`Buka Portofolio ${student.name} (${student.nim})`}
+      className={`group inline-flex items-center gap-2.5 rounded-tl-2xl rounded-br-2xl rounded-tr-[4px] rounded-bl-[4px] border border-slate-200/90 bg-white text-left shadow-[0_6px_18px_rgba(11,70,198,0.07)] transition-all hover:-translate-y-0.5 hover:border-[#0B46C6]/45 hover:shadow-[0_10px_24px_rgba(11,70,198,0.12)] ${
+        fullWidth ? 'w-full' : ''
+      } ${compact ? 'px-2.5 py-1.5' : 'px-3 py-2'}`}
     >
       {student.photoUrl ? (
         <span
-          className={`flex shrink-0 items-end justify-center overflow-hidden rounded-lg bg-[#2DD4BF] ${
-            compact ? 'h-7 w-7' : 'h-8 w-8'
+          className={`flex shrink-0 items-end justify-center overflow-hidden rounded-tl-xl rounded-br-xl rounded-tr-[3px] rounded-bl-[3px] bg-[#2DD4BF] ${
+            compact ? 'h-8 w-8' : 'h-9 w-9'
           }`}
         >
           <img
@@ -53,19 +55,19 @@ export const StudentChip: React.FC<StudentChipProps> = ({
         </span>
       ) : (
         <span
-          className={`flex shrink-0 items-center justify-center rounded-lg bg-[#2DD4BF] font-bold text-[#072B82] ${
-            compact ? 'h-6 w-6 text-[10px]' : 'h-7 w-7 text-xs'
+          className={`flex shrink-0 items-center justify-center rounded-tl-xl rounded-br-xl rounded-tr-[3px] rounded-bl-[3px] bg-[#2DD4BF] font-bold text-[#072B82] ${
+            compact ? 'h-8 w-8 text-[10px]' : 'h-9 w-9 text-xs'
           }`}
         >
           {getInitials(student.name)}
         </span>
       )}
-      <span className="min-w-0">
-        <span className="flex items-center gap-1 text-xs font-semibold text-slate-900 group-hover:text-[#0B46C6]">
-          <span className="truncate">{student.name}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-xs font-bold text-slate-900 group-hover:text-[#0B46C6]">
+          {student.name}
         </span>
-        <span className="block text-[11px] text-slate-500">
-          @{student.username} • {student.nim}
+        <span className="block truncate text-[11px] font-medium text-slate-500">
+          {student.nim}
           {roleInTeam ? ` • ${roleInTeam}` : ''}
         </span>
       </span>
