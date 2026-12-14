@@ -195,8 +195,8 @@ export function CustomSelect<T extends string = string>({
     surface === 'white'
       ? 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50/70'
       : surface === 'soft'
-        ? 'border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 hover:bg-white'
-        : 'border-slate-200 bg-[#F4F7FC] text-slate-800 hover:border-slate-300 hover:bg-white';
+        ? 'border-[#DCEAFF] bg-[#F5F9FF] text-slate-800 hover:border-[#BDD6FF] hover:bg-white'
+        : 'border-[#D8E7FF] bg-[#F1F7FF] text-slate-800 hover:border-[#B5D2FF] hover:bg-[#EBF3FF]';
 
   return (
     <>
@@ -218,8 +218,12 @@ export function CustomSelect<T extends string = string>({
         } disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
-          {icon && <span className="shrink-0 text-slate-400">{icon}</span>}
-          <span className={`truncate ${selectedOption ? '' : 'text-slate-400'}`}>
+          {icon && (
+            <span className={`shrink-0 ${surface === 'white' ? 'text-slate-400' : 'text-[#5A7BB5]'}`}>
+              {icon}
+            </span>
+          )}
+          <span className={`truncate ${selectedOption ? '' : 'text-[#6A85B2]'}`}>
             {selectedOption ? selectedOption.label : placeholder}
           </span>
         </span>
@@ -228,7 +232,11 @@ export function CustomSelect<T extends string = string>({
           weight="bold"
           aria-hidden="true"
           className={`shrink-0 transition-transform duration-200 ${
-            open ? 'rotate-180 text-[#0B46C6]' : 'text-slate-400 group-hover:text-slate-600'
+            open
+              ? 'rotate-180 text-[#0B46C6]'
+              : surface === 'white'
+                ? 'text-slate-400 group-hover:text-slate-600'
+                : 'text-[#5A7BB5] group-hover:text-[#0B46C6]'
           }`}
         />
       </button>

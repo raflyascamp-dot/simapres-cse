@@ -437,14 +437,14 @@ export const GuestPortal: React.FC = () => {
         </div>
 
         {/* Filter Bar */}
-        <div className="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs md:grid-cols-12">
+        <div className="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-[#DCE8FF] bg-white p-4 shadow-[0_8px_24px_rgba(11,70,198,0.04)] md:grid-cols-12">
           <div className="relative md:col-span-5">
             <label htmlFor="hof-search" className="sr-only">
               Cari prestasi, lomba, atau nama mahasiswa
             </label>
             <MagnifyingGlass
               size={18}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A7BB5]"
               aria-hidden="true"
             />
             <input
@@ -453,7 +453,7 @@ export const GuestPortal: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari judul karya, lomba, tim, @username, atau dosen..."
-              className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400"
+              className="w-full rounded-xl border border-[#D8E7FF] bg-[#F1F7FF] py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-[#6A85B2] transition-all hover:border-[#B5D2FF] hover:bg-[#EBF3FF] focus:border-[#0B46C6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0B46C6]/10"
             />
           </div>
 
@@ -653,7 +653,7 @@ export const GuestPortal: React.FC = () => {
               </label>
               <MagnifyingGlass
                 size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A7BB5]"
                 aria-hidden="true"
               />
               <input
@@ -662,7 +662,7 @@ export const GuestPortal: React.FC = () => {
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
                 placeholder="Cari nama, @username, NIM, minat..."
-                className="w-full rounded-[14px] border border-slate-200/90 bg-white py-2.5 pl-9 pr-3.5 text-xs text-slate-900 shadow-2xs"
+                className="w-full rounded-[14px] border border-[#D8E7FF] bg-white py-2.5 pl-9 pr-3.5 text-xs text-slate-900 placeholder:text-[#6A85B2] shadow-2xs transition-all hover:border-[#B5D2FF] focus:border-[#0B46C6] focus:outline-none focus:ring-4 focus:ring-[#0B46C6]/10"
               />
             </div>
             <ColumnCountToggle

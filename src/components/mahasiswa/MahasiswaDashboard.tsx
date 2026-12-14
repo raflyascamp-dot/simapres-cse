@@ -1005,14 +1005,14 @@ export const MahasiswaDashboard: React.FC = () => {
           </div>
 
           {/* Filter & Search Bar */}
-          <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:grid-cols-12">
+          <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#DCE8FF] bg-white p-4 shadow-[0_8px_24px_rgba(11,70,198,0.04)] sm:grid-cols-12">
             <div className="relative sm:col-span-6">
               <label htmlFor="track-search" className="sr-only">
                 Cari pengajuan status
               </label>
               <MagnifyingGlass
                 size={16}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5A7BB5]"
                 aria-hidden="true"
               />
               <input
@@ -1021,7 +1021,7 @@ export const MahasiswaDashboard: React.FC = () => {
                 value={trackQuery}
                 onChange={(e) => setTrackQuery(e.target.value)}
                 placeholder="Cari nama lomba, karya, mata kuliah, atau pembimbing..."
-                className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] py-2 pl-9 pr-3 text-xs text-slate-900"
+                className="w-full rounded-xl border border-[#D8E7FF] bg-[#F1F7FF] py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-[#6A85B2] transition-all hover:border-[#B5D2FF] hover:bg-[#EBF3FF] focus:border-[#0B46C6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0B46C6]/10"
               />
             </div>
 
