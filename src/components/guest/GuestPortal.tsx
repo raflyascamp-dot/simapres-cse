@@ -599,30 +599,30 @@ export const GuestPortal: React.FC = () => {
             return (
               <article
                 key={stu.id}
-                className="group flex items-stretch overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B46C6]/35 hover:shadow-[0_12px_28px_rgba(11,70,198,0.08)]"
+                className="group flex items-stretch overflow-hidden rounded-tl-3xl rounded-br-3xl rounded-tr-md rounded-bl-md border border-slate-200/90 bg-white shadow-[0_10px_30px_rgba(11,70,198,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B46C6]/35 hover:shadow-[0_16px_38px_rgba(11,70,198,0.13)]"
               >
-                {/* Left Transparent PNG Cutout standing flush on bottom edge (no background box) */}
+                {/* Left Transparent PNG Cutout (1080x1250 proportion, flush bottom, zero box background) */}
                 <button
                   type="button"
                   onClick={() => openPortfolio(stu.id)}
                   aria-label={`Buka portofolio ${stu.name}`}
-                  className="flex w-24 shrink-0 items-end justify-center self-stretch pt-2.5 pl-2 sm:w-28"
+                  className="flex aspect-[1080/1250] w-32 shrink-0 items-end justify-center self-end pl-2 pt-2 sm:w-36 lg:w-[152px]"
                 >
                   {stu.photoUrl ? (
                     <img
                       src={stu.photoUrl}
                       alt={stu.name}
-                      className="h-auto max-h-36 w-full object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="h-full w-full object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-[16px] bg-slate-100 text-xl font-extrabold text-[#072B82]">
+                    <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-tl-2xl rounded-br-2xl rounded-tr-sm rounded-bl-sm bg-slate-100 text-2xl font-extrabold text-[#072B82]">
                       {getInitials(stu.name)}
                     </div>
                   )}
                 </button>
 
-                {/* Right Clean Apple-Style Details */}
-                <div className="flex min-w-0 flex-1 flex-col justify-between p-4 pl-2">
+                {/* Right Details Column (shifted slightly right for wider 1080x1250 portrait space) */}
+                <div className="flex min-w-0 flex-1 flex-col justify-between py-4 pl-3 pr-4">
                   <div>
                     <div className="flex items-center gap-1">
                       <h3 className="truncate text-[15px] font-bold tracking-tight text-slate-900">
@@ -654,7 +654,7 @@ export const GuestPortal: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                  <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700">
                       <Trophy
                         size={13}
@@ -668,7 +668,7 @@ export const GuestPortal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openPortfolio(stu.id)}
-                      className="inline-flex items-center justify-center rounded-[12px] bg-[#072B82] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#0B46C6]"
+                      className="inline-flex items-center justify-center rounded-tl-xl rounded-br-xl rounded-tr-[4px] rounded-bl-[4px] bg-[#072B82] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#0B46C6]"
                     >
                       Portofolio
                     </button>
