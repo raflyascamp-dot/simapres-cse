@@ -43,7 +43,7 @@ export const StatusStepper: React.FC<StatusStepperProps> = ({ steps, compact = f
                 ? 'text-[#BE123C]'
                 : step.state === 'active'
                   ? 'text-[#0B46C6]'
-                  : 'text-slate-400';
+                  : 'text-slate-500';
 
           return (
             <li key={step.id} className="relative flex flex-col">
@@ -67,7 +67,7 @@ export const StatusStepper: React.FC<StatusStepperProps> = ({ steps, compact = f
               <div className={compact ? 'mt-1.5 pr-1' : 'mt-2 pr-2'}>
                 <p className={`text-[11px] font-bold leading-snug ${titleStyle}`}>{step.label}</p>
                 {step.caption && (
-                  <p className="mt-0.5 truncate text-[10px] text-slate-500" title={step.caption}>
+                  <p className="mt-0.5 truncate text-[10px] text-slate-600" title={step.caption}>
                     {step.caption}
                   </p>
                 )}
@@ -98,7 +98,7 @@ export const StatusStepper: React.FC<StatusStepperProps> = ({ steps, compact = f
                 <p
                   className={`font-bold ${
                     step.state === 'upcoming'
-                      ? 'text-slate-400'
+                      ? 'text-slate-500'
                       : step.state === 'rejected'
                         ? 'text-[#BE123C]'
                         : step.state === 'active'
@@ -108,7 +108,7 @@ export const StatusStepper: React.FC<StatusStepperProps> = ({ steps, compact = f
                 >
                   {step.label}
                 </p>
-                {step.caption && <p className="text-[11px] text-slate-500">{step.caption}</p>}
+                {step.caption && <p className="text-[11px] text-slate-600">{step.caption}</p>}
               </div>
             </li>
           );

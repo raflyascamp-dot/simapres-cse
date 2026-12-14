@@ -255,10 +255,12 @@ export const DosenDashboard: React.FC = () => {
             </div>
 
             {pendingDelCount + pendingAchCount + pendingRecCount === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-[#F4F7FC] p-6 text-center text-xs text-slate-500">
-                Semua bimbingan untuk dosen ini sudah selesai diproses. Kamu bisa mengganti akun
-                dosen di bar atas (misal pilih <strong>Semua Dosen PILKOM</strong> atau{' '}
-                <strong>Yogi Prasetyo, M.Kom.</strong>) untuk melihat antrean bimbingan lainnya.
+              <div className="rounded-xl border border-[#DCE8FF] bg-[#F1F7FF] px-4 py-3.5 text-xs text-slate-700">
+                <p className="leading-relaxed">
+                  Semua bimbingan untuk dosen ini sudah selesai diproses. Kamu bisa mengganti akun
+                  dosen di bar atas (misal pilih <strong className="text-slate-900">Semua Dosen PILKOM</strong> atau{' '}
+                  <strong className="text-slate-900">Yogi Prasetyo, M.Kom.</strong>) untuk melihat antrean bimbingan lainnya.
+                </p>
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -455,7 +457,7 @@ export const DosenDashboard: React.FC = () => {
                       ))}
                     </div>
 
-                    <div className="mt-4 rounded-xl border border-slate-100 bg-[#F4F7FC]/80 p-3.5">
+                    <div className="mt-4 border-t border-[#E8F0FF] pt-4">
                       <StatusStepper steps={buildDelegationSteps(d)} compact />
                     </div>
 
@@ -474,7 +476,7 @@ export const DosenDashboard: React.FC = () => {
                         value={getNote(d.id)}
                         onChange={(e) => setNote(d.id, e.target.value)}
                         placeholder="Catatan validasi / alasan revisi (wajib jika ditolak)..."
-                        className="flex-1 rounded-xl border border-slate-200 bg-[#F4F7FC] px-3 py-2 text-xs"
+                        className="flex-1 rounded-xl border border-[#D8E7FF] bg-[#F1F7FF] px-3 py-2 text-xs text-slate-900 placeholder:text-[#6A85B2] focus:border-[#0B46C6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0B46C6]/10"
                       />
                       <div className="flex gap-2">
                         <button
@@ -547,7 +549,7 @@ export const DosenDashboard: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openAchievementDetail(a.id)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#F4F7FC] px-3 py-1.5 text-xs font-bold text-[#0B46C6] hover:bg-blue-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8E7FF] bg-[#F1F7FF] px-3 py-1.5 text-xs font-bold text-[#0B46C6] hover:bg-[#E6F0FF]"
                       >
                         <Certificate size={15} aria-hidden="true" />
                         Periksa Sertifikat &amp; Foto
@@ -567,7 +569,7 @@ export const DosenDashboard: React.FC = () => {
                       ))}
                     </div>
 
-                    <div className="mt-4 rounded-xl border border-slate-100 bg-[#F4F7FC]/80 p-3.5">
+                    <div className="mt-4 border-t border-[#E8F0FF] pt-4">
                       <StatusStepper steps={buildAchievementSteps(a)} compact />
                     </div>
 
@@ -584,7 +586,7 @@ export const DosenDashboard: React.FC = () => {
                         value={getNote(a.id)}
                         onChange={(e) => setNote(a.id, e.target.value)}
                         placeholder="Catatan validasi atau revisi berkas sertifikat..."
-                        className="flex-1 rounded-xl border border-slate-200 bg-[#F4F7FC] px-3 py-2 text-xs"
+                        className="flex-1 rounded-xl border border-[#D8E7FF] bg-[#F1F7FF] px-3 py-2 text-xs text-slate-900 placeholder:text-[#6A85B2] focus:border-[#0B46C6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0B46C6]/10"
                       />
                       <div className="flex gap-2">
                         <button
@@ -698,7 +700,7 @@ export const DosenDashboard: React.FC = () => {
                     {stu && <StudentChip studentId={stu.id} compact />}
                   </div>
 
-                  <p className="mt-3 rounded-xl bg-[#F4F7FC] p-3 text-xs text-slate-700">
+                  <p className="mt-3 rounded-xl border border-[#DCE8FF] bg-[#F1F7FF] p-3 text-xs text-slate-700">
                     <strong>Relevansi CPL:</strong> {r.relevanceNote}
                   </p>
 
@@ -714,7 +716,7 @@ export const DosenDashboard: React.FC = () => {
                         value={getNote(r.id)}
                         onChange={(e) => setNote(r.id, e.target.value)}
                         placeholder="Catatan rekomendasi akademik dosen pembimbing..."
-                        className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                        className="flex-1 rounded-xl border border-[#D8E7FF] bg-[#F1F7FF] px-3 py-2 text-xs text-slate-900 placeholder:text-[#6A85B2] focus:border-[#0B46C6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0B46C6]/10"
                       />
                       <div className="flex gap-2">
                         <button

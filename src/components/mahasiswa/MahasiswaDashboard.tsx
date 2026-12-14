@@ -782,30 +782,30 @@ export const MahasiswaDashboard: React.FC = () => {
           {/* KPI Cards */}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-              <p className="text-xs font-medium text-slate-500">Delegasi Aktif</p>
+              <p className="text-xs font-medium text-slate-600">Delegasi Aktif</p>
               <p className="mt-1 text-2xl font-extrabold text-[#0B46C6]">{myDelegations.length}</p>
-              <p className="mt-0.5 text-[11px] text-slate-400">
+              <p className="mt-0.5 text-[11px] text-slate-600">
                 {myDelegations.filter((d) => d.status === 'Terverifikasi').length} terverifikasi
               </p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-              <p className="text-xs font-medium text-slate-500">Prestasi Terverifikasi</p>
+              <p className="text-xs font-medium text-slate-600">Prestasi Terverifikasi</p>
               <p className="mt-1 text-2xl font-extrabold text-emerald-700">{verifiedCount}</p>
-              <p className="mt-0.5 text-[11px] text-slate-400">Tampil di Portofolio Publik</p>
+              <p className="mt-0.5 text-[11px] text-slate-600">Tampil di Portofolio Publik</p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-              <p className="text-xs font-medium text-slate-500">Konversi SKS Disetujui</p>
+              <p className="text-xs font-medium text-slate-600">Konversi SKS Disetujui</p>
               <p className="mt-1 text-2xl font-extrabold text-slate-900">{approvedSksTotal} SKS</p>
-              <p className="mt-0.5 text-[11px] text-slate-400">
+              <p className="mt-0.5 text-[11px] text-slate-600">
                 {myRecognitions.length} total pengajuan
               </p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-              <p className="text-xs font-medium text-slate-500">Tag Tim Menunggu</p>
+              <p className="text-xs font-medium text-slate-600">Tag Tim Menunggu</p>
               <p className="mt-1 text-2xl font-extrabold text-[#BE123C]">
                 {totalPendingConfirmations}
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-400">Butuh konfirmasimu</p>
+              <p className="mt-0.5 text-[11px] text-slate-600">Butuh konfirmasimu</p>
             </div>
           </div>
 
@@ -834,7 +834,7 @@ export const MahasiswaDashboard: React.FC = () => {
                   <h3 className="text-sm font-extrabold text-slate-900">
                     Kotak Konfirmasi Anggota Tim (Tag @username)
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600">
                     Saat teman tim menandai <strong>@{currentStudent.username}</strong>, konfirmasi
                     di sini agar tercatat sah di portofoliomu.
                   </p>
@@ -843,11 +843,15 @@ export const MahasiswaDashboard: React.FC = () => {
             </div>
 
             {totalPendingConfirmations === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-[#F4F7FC] p-6 text-center text-xs text-slate-500">
-                Tidak ada undangan tag tim yang menunggu konfirmasi. Saat anggota tim menandai{' '}
-                <strong>@{currentStudent.username}</strong> di pendaftaran lomba (misal dengan akun{' '}
-                <strong>@amelia</strong> atau <strong>@rafli</strong>), notifikasi konfirmasi akan
-                muncul di sini!
+              <div className="flex items-center gap-3 rounded-xl border border-[#DCE8FF] bg-[#F1F7FF] px-4 py-3.5 text-xs text-slate-700">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#0B46C6] shadow-2xs ring-1 ring-[#DCE8FF]">
+                  <BellRinging size={16} weight="duotone" aria-hidden="true" />
+                </span>
+                <p className="leading-relaxed">
+                  Tidak ada undangan tag tim yang menunggu konfirmasi. Saat anggota tim menandai{' '}
+                  <strong className="text-slate-900">@{currentStudent.username}</strong> pada
+                  pendaftaran lomba, notifikasi konfirmasi akan muncul di sini.
+                </p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -941,7 +945,7 @@ export const MahasiswaDashboard: React.FC = () => {
 
           {/* Recent Recognitions Status */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 border-b border-[#E8F0FF] pb-3">
               <h3 className="text-sm font-extrabold text-slate-900">
                 Pantauan Progres Pengajuan Terbaru
               </h3>
@@ -954,17 +958,19 @@ export const MahasiswaDashboard: React.FC = () => {
               </button>
             </div>
             {trackingItems.length === 0 ? (
-              <p className="text-xs text-slate-500">Belum ada pengajuan delegasi, prestasi, atau konversi SKS.</p>
+              <p className="pt-3 text-xs text-slate-600">
+                Belum ada pengajuan delegasi, prestasi, atau konversi SKS.
+              </p>
             ) : (
-              <div className="space-y-2.5">
+              <div className="divide-y divide-[#E8F0FF]">
                 {trackingItems.slice(0, 3).map((item) => (
                   <div
                     key={`${item.kind}-${item.id}`}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#F4F7FC] px-4 py-3 text-xs"
+                    className="-mx-2 flex flex-wrap items-center justify-between gap-3 rounded-xl px-2 py-3 text-xs transition-colors hover:bg-[#F5F9FF]"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-bold text-slate-900">{item.title}</p>
-                      <p className="text-slate-500">{item.subtitle}</p>
+                      <p className="mt-0.5 text-slate-600">{item.subtitle}</p>
                     </div>
                     <StatusBadge status={item.statusLabel} />
                   </div>
@@ -1182,7 +1188,7 @@ export const MahasiswaDashboard: React.FC = () => {
                     </div>
 
                     {/* Visual Stepper Timeline */}
-                    <div className="mt-4 rounded-xl border border-slate-100 bg-[#F4F7FC]/80 p-4">
+                    <div className="mt-4 border-t border-[#E8F0FF] pt-4">
                       <StatusStepper steps={item.steps} />
                     </div>
 

@@ -42,7 +42,13 @@ export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+    <div
+      className={`rounded-2xl border p-4 ${
+        compact
+          ? 'border-[#DCE8FF] bg-[#F1F7FF]'
+          : 'border-slate-200 bg-white shadow-2xs'
+      }`}
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         {/* Live 1:1 Mint Preview */}
         <div
@@ -74,7 +80,7 @@ export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
             <p className="text-xs font-extrabold text-slate-900">
               Foto Resmi Akun (Almet Maroon UPI • Setengah Badan)
             </p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-700">
               Otomatis dipakai untuk merangkai <strong>Kartu Juara CSE Champions</strong> setelah
               prestasi terverifikasi. Wajib <strong>PNG transparan</strong> agar menyatu mulus
               dengan template poster biru-teal.
