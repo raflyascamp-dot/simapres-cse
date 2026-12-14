@@ -70,11 +70,20 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
         ) : (
           <span />
         )}
-        <span
-          className={`border border-[#38BDF8]/40 bg-[#051E5E]/90 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-[#2DD4BF] ${TAG_SHAPE_SM}`}
-        >
-          CSE {achievement.year}
-        </span>
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          {achievement.externalMembers.length > 0 && (
+            <span
+              className={`border border-white/30 bg-[#072B82]/95 px-2 py-0.5 text-[10px] font-bold text-white ${TAG_SHAPE_SM}`}
+            >
+              + Lintas Prodi
+            </span>
+          )}
+          <span
+            className={`border border-[#38BDF8]/40 bg-[#051E5E]/90 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-[#2DD4BF] ${TAG_SHAPE_SM}`}
+          >
+            CSE {achievement.year}
+          </span>
+        </div>
       </div>
 
       {/* Clickable full-banner backdrop action */}

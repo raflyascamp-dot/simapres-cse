@@ -202,6 +202,18 @@ export const StudentPortfolioModal: React.FC = () => {
                           <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
                             {ach.summary}
                           </p>
+                          {ach.externalMembers.length > 0 && (
+                            <div className="mt-2.5 flex flex-wrap gap-1">
+                              {ach.externalMembers.map((ext) => (
+                                <span
+                                  key={ext.id}
+                                  className={`bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-white ${TAG_SHAPE_SM}`}
+                                >
+                                  Kolaborasi: {ext.name} ({ext.department})
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
 

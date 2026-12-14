@@ -536,6 +536,24 @@ export const GuestPortal: React.FC = () => {
                             />
                           ))}
                       </div>
+
+                      {ach.externalMembers.length > 0 && (
+                        <div className="mt-2.5">
+                          <p className="mb-1 text-[11px] font-semibold text-slate-400">
+                            Kolaborasi Lintas Prodi:
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {ach.externalMembers.map((ext) => (
+                              <span
+                                key={ext.id}
+                                className={`inline-flex items-center bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-white ${TAG_SHAPE_SM}`}
+                              >
+                                {ext.name} • {ext.department}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
