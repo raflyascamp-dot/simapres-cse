@@ -110,7 +110,7 @@ export function getRankBadgeClasses(rank: PlacementRank): string {
   switch (rank) {
     case 'Juara 1':
     case 'Medali Emas':
-      return 'bg-amber-500 text-slate-950 border-amber-600';
+      return 'bg-yellow-400 text-slate-950 border-yellow-500';
     case 'Juara 2':
     case 'Medali Perak':
       return 'bg-slate-700 text-white border-slate-800';
