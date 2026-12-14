@@ -65,12 +65,12 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({ onNavigateGuestSection }) 
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             aria-label="Beranda SIMPRESTASI PILKOM — CSE UPI"
-            className="flex items-center rounded-full transition-transform hover:scale-105"
+            className="flex items-center rounded-lg py-1 transition-transform hover:scale-[1.03]"
           >
             <img
               src="/cse-logo.png"
               alt="CSE Computer Science Education"
-              className="h-10 w-10 rounded-full shadow-xs sm:h-11 sm:w-11"
+              className="h-7 w-auto object-contain sm:h-8"
             />
           </button>
         </div>
