@@ -59,15 +59,15 @@ export const StudentPortfolioModal: React.FC = () => {
           <div className="relative flex flex-wrap items-start justify-between gap-4">
             <div className="flex flex-wrap items-center gap-4">
               {student.photoUrl ? (
-                <div className="flex h-20 w-20 shrink-0 items-end justify-center overflow-hidden rounded-2xl border-2 border-white/70 bg-[#2DD4BF] shadow-lg">
+                <div className="flex aspect-[1080/1250] w-[72px] shrink-0 items-end justify-center overflow-hidden rounded-tl-2xl rounded-br-2xl rounded-tr-[4px] rounded-bl-[4px] border-2 border-white/70 bg-[#2DD4BF] pt-2 shadow-lg">
                   <img
                     src={student.photoUrl}
                     alt={student.name}
-                    className="h-[92%] w-auto object-contain object-bottom drop-shadow-md"
+                    className="h-full w-full origin-top scale-[1.12] object-contain object-bottom drop-shadow-md"
                   />
                 </div>
               ) : (
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-white/70 bg-[#2DD4BF] text-xl font-extrabold text-[#072B82] shadow-lg">
+                <div className="flex aspect-[1080/1250] w-[72px] shrink-0 items-center justify-center rounded-tl-2xl rounded-br-2xl rounded-tr-[4px] rounded-bl-[4px] border-2 border-white/70 bg-[#2DD4BF] text-xl font-extrabold text-[#072B82] shadow-lg">
                   {getInitials(student.name)}
                 </div>
               )}

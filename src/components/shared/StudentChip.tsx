@@ -37,26 +37,26 @@ export const StudentChip: React.FC<StudentChipProps> = ({
       type="button"
       onClick={() => openPortfolio(student.id)}
       title={`Buka Portofolio ${student.name} (${student.nim})`}
-      className={`group inline-flex items-center gap-2.5 rounded-tl-2xl rounded-br-2xl rounded-tr-[4px] rounded-bl-[4px] border border-slate-200/90 bg-white text-left shadow-[0_6px_18px_rgba(11,70,198,0.07)] transition-all hover:-translate-y-0.5 hover:border-[#0B46C6]/45 hover:shadow-[0_10px_24px_rgba(11,70,198,0.12)] ${
+      className={`group inline-flex items-center gap-2.5 rounded-tl-2xl rounded-br-2xl rounded-tr-[5px] rounded-bl-[5px] border border-slate-200/90 bg-white text-left shadow-[0_6px_18px_rgba(11,70,198,0.07)] transition-all hover:-translate-y-0.5 hover:border-[#0B46C6]/45 hover:shadow-[0_10px_24px_rgba(11,70,198,0.12)] ${
         fullWidth ? 'w-full' : ''
-      } ${compact ? 'px-2.5 py-1.5' : 'px-3 py-2'}`}
+      } ${compact ? 'p-1.5 pr-2.5' : 'p-2 pr-3'}`}
     >
       {student.photoUrl ? (
         <span
-          className={`flex shrink-0 items-end justify-center overflow-hidden rounded-tl-xl rounded-br-xl rounded-tr-[3px] rounded-bl-[3px] bg-[#2DD4BF] ${
-            compact ? 'h-8 w-8' : 'h-9 w-9'
+          className={`flex aspect-[1080/1250] shrink-0 items-end justify-center overflow-hidden rounded-tl-[10px] rounded-br-[10px] rounded-tr-[3px] rounded-bl-[3px] bg-[#2DD4BF] pt-1.5 ${
+            compact ? 'w-9' : 'w-10'
           }`}
         >
           <img
             src={student.photoUrl}
             alt={student.name}
-            className="h-full w-full object-contain object-bottom"
+            className="h-full w-full origin-top scale-[1.16] object-contain object-bottom"
           />
         </span>
       ) : (
         <span
-          className={`flex shrink-0 items-center justify-center rounded-tl-xl rounded-br-xl rounded-tr-[3px] rounded-bl-[3px] bg-[#2DD4BF] font-bold text-[#072B82] ${
-            compact ? 'h-8 w-8 text-[10px]' : 'h-9 w-9 text-xs'
+          className={`flex aspect-[1080/1250] shrink-0 items-center justify-center rounded-tl-[10px] rounded-br-[10px] rounded-tr-[3px] rounded-bl-[3px] bg-[#2DD4BF] font-bold text-[#072B82] ${
+            compact ? 'w-9 text-[10px]' : 'w-10 text-xs'
           }`}
         >
           {getInitials(student.name)}
