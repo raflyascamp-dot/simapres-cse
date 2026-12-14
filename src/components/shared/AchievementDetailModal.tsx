@@ -7,7 +7,6 @@ import {
   FilePdf,
   GraduationCap,
   Image as ImageIcon,
-  Trophy,
   UsersThree,
   X,
 } from '@phosphor-icons/react';
@@ -19,13 +18,12 @@ import {
   getAchievementMetaLine,
   isEligibleForSksConversion,
 } from '../../utils/helpers';
-import { ChampionPosterBanner } from './ChampionPosterBanner';
 import { LevelBadge, RankBadge, StatusBadge } from './StatusBadge';
 import { StudentChip } from './StudentChip';
 
 export const AchievementDetailModal: React.FC = () => {
   const { db, selectedAchievementId, closeAchievementDetail } = useApp();
-  const [previewTab, setPreviewTab] = useState<'poster' | 'sertifikat' | 'foto'>('poster');
+  const [previewTab, setPreviewTab] = useState<'sertifikat' | 'foto'>('sertifikat');
 
   const achievement = db.achievements.find((a) => a.id === selectedAchievementId);
   if (!achievement) return null;
@@ -81,18 +79,6 @@ export const AchievementDetailModal: React.FC = () => {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => setPreviewTab('poster')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                    previewTab === 'poster'
-                      ? 'bg-[#0B46C6] text-white'
-                      : 'text-slate-600 hover:bg-slate-100'
-                  }`}
-                >
-                  <Trophy size={15} aria-hidden="true" />
-                  Poster Juara CSE
-                </button>
-                <button
-                  type="button"
                   onClick={() => setPreviewTab('sertifikat')}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                     previewTab === 'sertifikat'
@@ -117,20 +103,12 @@ export const AchievementDetailModal: React.FC = () => {
                 </button>
               </div>
               <span className="hidden text-xs text-slate-500 sm:inline">
-                {previewTab === 'poster'
-                  ? 'Komposisi otomatis foto akun'
-                  : previewTab === 'sertifikat'
-                    ? achievement.certificateFile
-                    : achievement.photoFile}
+                {previewTab === 'sertifikat' ? achievement.certificateFile : achievement.photoFile}
               </span>
             </div>
 
             <div className="p-4">
-              {previewTab === 'poster' ? (
-                <div className="overflow-hidden rounded-xl shadow-md">
-                  <ChampionPosterBanner achievement={achievement} showBadges={false} />
-                </div>
-              ) : previewTab === 'sertifikat' && achievement.certificatePreview ? (
+              {previewTab === 'sertifikat' && achievement.certificatePreview ? (
                 <img
                   src={achievement.certificatePreview}
                   alt={`Sertifikat ${getAchievementLabel(achievement)}`}
