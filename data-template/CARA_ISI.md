@@ -50,6 +50,7 @@ Tidak wajib pakai CSV ini — kamu juga boleh langsung:
 - `Medali Emas`
 - `Medali Perak`
 - `Medali Perunggu`
+- `Lolos Pendanaan`
 - `Juara Harapan`
 - `Finalis`
 - `Penghargaan Khusus`

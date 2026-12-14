@@ -33,6 +33,7 @@ export const RANKS: PlacementRank[] = [
   'Medali Emas',
   'Medali Perak',
   'Medali Perunggu',
+  'Lolos Pendanaan',
   'Juara Harapan',
   'Finalis',
   'Penghargaan Khusus',
@@ -117,6 +118,8 @@ export function getRankBadgeClasses(rank: PlacementRank): string {
     case 'Juara 3':
     case 'Medali Perunggu':
       return 'bg-orange-600 text-white border-orange-700';
+    case 'Lolos Pendanaan':
+      return 'bg-emerald-600 text-white border-emerald-700';
     default:
       return 'bg-[#072B82] text-white border-[#051E5E]';
   }

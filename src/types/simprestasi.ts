@@ -23,6 +23,7 @@ export type PlacementRank =
   | 'Medali Emas'
   | 'Medali Perak'
   | 'Medali Perunggu'
+  | 'Lolos Pendanaan'
   | 'Juara Harapan'
   | 'Finalis'
   | 'Penghargaan Khusus';
