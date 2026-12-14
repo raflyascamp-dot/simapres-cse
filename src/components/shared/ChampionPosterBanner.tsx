@@ -72,7 +72,7 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
         <button
           type="button"
           onClick={onOpenDetail}
-          aria-label={`Lihat detail prestasi ${achievement.title}`}
+          aria-label={`Lihat detail prestasi ${achievement.competitionTitle}`}
           className="absolute inset-0 z-10 cursor-pointer bg-transparent"
         />
       )}

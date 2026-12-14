@@ -14,6 +14,9 @@ import {
 import { useApp } from '../../context/AppContext';
 import {
   formatDateID,
+  getAchievementHeadline,
+  getAchievementLabel,
+  getAchievementMetaLine,
   isEligibleForSksConversion,
 } from '../../utils/helpers';
 import { ChampionPosterBanner } from './ChampionPosterBanner';
@@ -49,11 +52,16 @@ export const AchievementDetailModal: React.FC = () => {
               id="achievement-modal-title"
               className="text-lg font-extrabold text-slate-900 sm:text-xl"
             >
-              {achievement.title}
+              {getAchievementHeadline(achievement)}
             </h2>
             <p className="mt-0.5 text-sm font-medium text-[#0B46C6]">
-              {achievement.competitionTitle}
+              {getAchievementMetaLine(achievement)}
             </p>
+            {achievement.title && (
+              <p className="mt-0.5 text-xs font-medium text-slate-600">
+                Karya: <strong className="text-slate-800">{achievement.title}</strong>
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -125,13 +133,13 @@ export const AchievementDetailModal: React.FC = () => {
               ) : previewTab === 'sertifikat' && achievement.certificatePreview ? (
                 <img
                   src={achievement.certificatePreview}
-                  alt={`Sertifikat ${achievement.title}`}
+                  alt={`Sertifikat ${getAchievementLabel(achievement)}`}
                   className="mx-auto max-h-80 w-auto rounded-xl border border-slate-200 shadow-sm"
                 />
               ) : previewTab === 'foto' && achievement.photoPreview ? (
                 <img
                   src={achievement.photoPreview}
-                  alt={`Dokumentasi ${achievement.title}`}
+                  alt={`Dokumentasi ${getAchievementLabel(achievement)}`}
                   className="mx-auto max-h-80 w-auto rounded-xl border border-slate-200 shadow-sm"
                 />
               ) : (

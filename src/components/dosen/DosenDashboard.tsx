@@ -18,6 +18,9 @@ import {
   buildDelegationSteps,
   buildRecognitionSteps,
   formatDateID,
+  getAchievementHeadline,
+  getAchievementLabel,
+  getAchievementMetaLine,
 } from '../../utils/helpers';
 import { DashboardShell, type SidebarNavItem } from '../layout/DashboardShell';
 import { LevelBadge, RankBadge, StatusBadge } from '../shared/StatusBadge';
@@ -219,7 +222,7 @@ export const DosenDashboard: React.FC = () => {
                       key={a.id}
                       className="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-xs"
                     >
-                      <p className="font-bold text-slate-900">[Prestasi] {a.title}</p>
+                      <p className="font-bold text-slate-900">[Prestasi] {getAchievementLabel(a)}</p>
                       <p className="text-rose-800">Catatan: {a.revisionNote}</p>
                     </div>
                   ))}
@@ -285,8 +288,8 @@ export const DosenDashboard: React.FC = () => {
                     >
                       <div>
                         <span className="font-bold text-[#0B46C6]">[Prestasi {a.rank}] </span>
-                        <strong className="text-slate-900">{a.title}</strong>
-                        <p className="text-slate-500">{a.competitionTitle}</p>
+                        <strong className="text-slate-900">{getAchievementHeadline(a)}</strong>
+                        <p className="text-slate-500">{getAchievementMetaLine(a)}</p>
                       </div>
                       <button
                         type="button"
@@ -519,10 +522,17 @@ export const DosenDashboard: React.FC = () => {
                           <LevelBadge level={a.level} />
                           <StatusBadge status={a.status} />
                         </div>
-                        <h4 className="text-base font-extrabold text-slate-900">{a.title}</h4>
+                        <h4 className="text-base font-extrabold text-slate-900">
+                          {getAchievementHeadline(a)}
+                        </h4>
                         <p className="text-xs font-medium text-[#0B46C6]">
-                          {a.competitionTitle} • {a.organizer} ({a.year})
+                          {getAchievementMetaLine(a)} ({a.year})
                         </p>
+                        {a.title && (
+                          <p className="mt-0.5 text-xs text-slate-600">
+                            Karya: <strong>{a.title}</strong>
+                          </p>
+                        )}
                       </div>
                       <button
                         type="button"
@@ -560,7 +570,7 @@ export const DosenDashboard: React.FC = () => {
                     <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
                       <input
                         type="text"
-                        aria-label={`Catatan revisi untuk ${a.title}`}
+                        aria-label={`Catatan revisi untuk ${getAchievementLabel(a)}`}
                         value={getNote(a.id)}
                         onChange={(e) => setNote(a.id, e.target.value)}
                         placeholder="Catatan validasi atau revisi berkas sertifikat..."
@@ -671,7 +681,8 @@ export const DosenDashboard: React.FC = () => {
                       </div>
                       <h4 className="text-base font-extrabold text-slate-900">{r.targetCourse}</h4>
                       <p className="text-xs text-[#0B46C6]">
-                        Dasar Prestasi: {ach?.rank} {ach?.level} — {ach?.title}
+                        Dasar Prestasi: {ach?.rank} {ach?.level} —{' '}
+                        {ach ? getAchievementLabel(ach) : ''}
                       </p>
                     </div>
                     {stu && <StudentChip studentId={stu.id} compact />}

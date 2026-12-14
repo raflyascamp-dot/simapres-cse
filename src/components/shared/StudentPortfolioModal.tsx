@@ -9,7 +9,13 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { useApp } from '../../context/AppContext';
-import { TAG_SHAPE_SM, getInitials, isStudentInRecord } from '../../utils/helpers';
+import {
+  TAG_SHAPE_SM,
+  getAchievementHeadline,
+  getAchievementMetaLine,
+  getInitials,
+  isStudentInRecord,
+} from '../../utils/helpers';
 import { ChampionPosterBanner } from './ChampionPosterBanner';
 import { LevelBadge, RankBadge } from './StatusBadge';
 
@@ -197,10 +203,17 @@ export const StudentPortfolioModal: React.FC = () => {
                             </div>
                             <span className="text-xs font-semibold text-slate-500">{ach.year}</span>
                           </div>
-                          <h4 className="text-base font-bold text-slate-900">{ach.title}</h4>
+                          <h4 className="text-base font-bold text-slate-900">
+                            {getAchievementHeadline(ach)}
+                          </h4>
                           <p className="mt-0.5 text-xs font-semibold text-[#0B46C6]">
-                            {ach.competitionTitle}
+                            {getAchievementMetaLine(ach)}
                           </p>
+                          {ach.title && (
+                            <p className="mt-1 text-xs font-medium text-slate-600">
+                              Karya: <strong className="text-slate-800">{ach.title}</strong>
+                            </p>
+                          )}
                           <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
                             {ach.summary}
                           </p>

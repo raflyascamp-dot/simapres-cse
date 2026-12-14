@@ -22,6 +22,8 @@ import {
   LEVELS,
   TAG_SHAPE_SM,
   formatDateID,
+  getAchievementHeadline,
+  getAchievementMetaLine,
   getDaysUntil,
   getInitials,
   isStudentInRecord,
@@ -117,7 +119,8 @@ export const GuestPortal: React.FC = () => {
         );
       });
       return (
-        a.title.toLowerCase().includes(q) ||
+        (a.title && a.title.toLowerCase().includes(q)) ||
+        (a.branch && a.branch.toLowerCase().includes(q)) ||
         a.competitionTitle.toLowerCase().includes(q) ||
         a.organizer.toLowerCase().includes(q) ||
         a.advisor.name.toLowerCase().includes(q) ||
@@ -580,11 +583,16 @@ export const GuestPortal: React.FC = () => {
                       {ach.category}
                     </span>
                     <h3 className="mt-2 line-clamp-2 text-base font-extrabold text-slate-900">
-                      {ach.title}
+                      {getAchievementHeadline(ach)}
                     </h3>
                     <p className="mt-1 text-xs font-semibold text-[#0B46C6]">
-                      {ach.competitionTitle}
+                      {getAchievementMetaLine(ach)}
                     </p>
+                    {ach.title && (
+                      <p className="mt-1 line-clamp-1 text-xs font-medium text-slate-600">
+                        Karya: <strong className="font-semibold text-slate-800">{ach.title}</strong>
+                      </p>
+                    )}
 
                     {/* Clickable PILKOM Members */}
                     <div className="mt-4">

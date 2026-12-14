@@ -22,6 +22,9 @@ import {
   TAG_SHAPE_SM,
   exportAchievementsToCsv,
   formatDateID,
+  getAchievementHeadline,
+  getAchievementLabel,
+  getAchievementMetaLine,
   getProdiMonitoringSummary,
   getTeamConfirmationSummary,
   isStudentInRecord,
@@ -417,7 +420,7 @@ export const AdminDashboard: React.FC = () => {
                             className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-xs"
                           >
                             <span>
-                              <strong>[Prestasi] {a.title}</strong> — Tim {a.teamName ?? '-'}
+                              <strong>[Prestasi] {getAchievementLabel(a)}</strong> — Tim {a.teamName ?? '-'}
                             </span>
                             <span className="font-semibold text-amber-700">
                               {summary.confirmed}/{summary.total} terkonfirmasi ({summary.pending}{' '}
@@ -467,7 +470,7 @@ export const AdminDashboard: React.FC = () => {
                           className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-xs"
                         >
                           <span>
-                            <strong>[Prestasi] {a.title}</strong> — Pembimbing: {a.advisor.name}
+                            <strong>[Prestasi] {getAchievementLabel(a)}</strong> — Pembimbing: {a.advisor.name}
                           </span>
                           <button
                             type="button"
@@ -509,7 +512,7 @@ export const AdminDashboard: React.FC = () => {
                           key={a.id}
                           className="rounded-lg bg-white px-3 py-2 text-xs text-slate-700"
                         >
-                          <strong>[Prestasi] {a.title}</strong> —{' '}
+                          <strong>[Prestasi] {getAchievementLabel(a)}</strong> —{' '}
                           <span className="text-[#BE123C]">{a.revisionNote}</span>
                         </div>
                       ))}
@@ -732,8 +735,11 @@ export const AdminDashboard: React.FC = () => {
                     <tr key={a.id} className="hover:bg-slate-50/70">
                       <td className="px-4 py-3 font-bold text-slate-700">{a.year}</td>
                       <td className="px-4 py-3">
-                        <p className="font-bold text-slate-900">{a.title}</p>
-                        <p className="text-slate-500">{a.competitionTitle}</p>
+                        <p className="font-bold text-slate-900">{getAchievementHeadline(a)}</p>
+                        <p className="text-slate-500">{getAchievementMetaLine(a)}</p>
+                        {a.title && (
+                          <p className="text-[11px] text-slate-500">Karya: {a.title}</p>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
@@ -829,7 +835,7 @@ export const AdminDashboard: React.FC = () => {
                         </div>
                         <h4 className="text-base font-extrabold text-slate-900">{r.targetCourse}</h4>
                         <p className="text-xs text-[#0B46C6]">
-                          {ach?.rank} {ach?.level} — {ach?.title}
+                          {ach?.rank} {ach?.level} — {ach ? getAchievementLabel(ach) : ''}
                         </p>
                       </div>
                       {stu && <StudentChip studentId={stu.id} compact />}
@@ -913,10 +919,17 @@ export const AdminDashboard: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <h4 className="text-base font-extrabold text-slate-900">{a.title}</h4>
+                      <h4 className="text-base font-extrabold text-slate-900">
+                        {getAchievementHeadline(a)}
+                      </h4>
                       <p className="text-xs text-slate-500">
-                        {a.competitionTitle} • Pembimbing: {a.advisor.name}
+                        {getAchievementMetaLine(a)} • Pembimbing: {a.advisor.name}
                       </p>
+                      {a.title && (
+                        <p className="mt-0.5 text-xs text-slate-600">
+                          Karya: <strong>{a.title}</strong>
+                        </p>
+                      )}
                     </div>
                     <button
                       type="button"
@@ -931,7 +944,7 @@ export const AdminDashboard: React.FC = () => {
                   <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row">
                     <input
                       type="text"
-                      aria-label={`Catatan Admin untuk prestasi ${a.title}`}
+                      aria-label={`Catatan Admin untuk prestasi ${getAchievementLabel(a)}`}
                       value={getNote(a.id)}
                       onChange={(e) => setNote(a.id, e.target.value)}
                       placeholder="Catatan verifikasi Admin Prodi..."

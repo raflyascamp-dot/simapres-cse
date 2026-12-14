@@ -98,6 +98,7 @@ export interface Delegation {
   id: string;
   competitionId?: string;
   competitionTitle: string;
+  branch?: string;
   organizer: string;
   category: CompetitionCategory;
   level: CompetitionLevel;
@@ -120,8 +121,9 @@ export interface Delegation {
 export interface Achievement {
   id: string;
   delegationId?: string;
-  title: string;
+  title?: string;
   competitionTitle: string;
+  branch?: string;
   organizer: string;
   category: CompetitionCategory;
   level: CompetitionLevel;

@@ -363,8 +363,9 @@ export function exportAchievementsToCsv(
   const headers = [
     'ID',
     'Tahun',
-    'Judul Prestasi / Karya',
-    'Nama Kompetisi',
+    'Nama Kompetisi / Lomba',
+    'Cabang / Divisi',
+    'Judul Karya',
     'Penyelenggara',
     'Kategori',
     'Tingkat',
@@ -397,8 +398,9 @@ export function exportAchievementsToCsv(
     return [
       a.id,
       a.year,
-      a.title,
       a.competitionTitle,
+      a.branch?.trim() || '-',
+      a.title?.trim() || '-',
       a.organizer,
       a.category,
       a.level,
@@ -423,6 +425,26 @@ export function exportAchievementsToCsv(
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+/**
+ * Pattern A achievement display helpers:
+ * Always use competitionTitle as the primary headline, with optional branch & work title.
+ */
+export function getAchievementHeadline(a: Pick<Achievement, 'competitionTitle'>): string {
+  return a.competitionTitle;
+}
+
+export function getAchievementMetaLine(
+  a: Pick<Achievement, 'branch' | 'organizer'>
+): string {
+  return [a.branch?.trim(), a.organizer?.trim()].filter(Boolean).join(' • ');
+}
+
+export function getAchievementLabel(
+  a: Pick<Achievement, 'competitionTitle' | 'branch' | 'title'>
+): string {
+  return [a.competitionTitle, a.branch?.trim(), a.title?.trim()].filter(Boolean).join(' — ');
 }
 
 export function getTeamConfirmationSummary(members: TeamMemberPilkom[]) {

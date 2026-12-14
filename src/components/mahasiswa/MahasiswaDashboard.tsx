@@ -40,6 +40,9 @@ import {
   buildEventPhotoSvgDataUrl,
   buildRecognitionSteps,
   formatDateID,
+  getAchievementHeadline,
+  getAchievementLabel,
+  getAchievementMetaLine,
   getTeamConfirmationSummary,
   isEligibleForSksConversion,
   isStudentInRecord,
@@ -110,6 +113,7 @@ export const MahasiswaDashboard: React.FC = () => {
   const [editingAchId, setEditingAchId] = useState<string | null>(null);
   const [achTitle, setAchTitle] = useState('');
   const [achCompTitle, setAchCompTitle] = useState('');
+  const [achBranch, setAchBranch] = useState('');
   const [achOrganizer, setAchOrganizer] = useState('');
   const [achCategory, setAchCategory] = useState<CompetitionCategory>('Pemrograman & AI');
   const [achLevel, setAchLevel] = useState<CompetitionLevel>('Nasional');
@@ -177,6 +181,7 @@ export const MahasiswaDashboard: React.FC = () => {
     setAchLinkedDelId(undefined);
     setAchTitle('');
     setAchCompTitle('');
+    setAchBranch('');
     setAchOrganizer('');
     setAchCategory('Pemrograman & AI');
     setAchLevel('Nasional');
@@ -389,6 +394,7 @@ export const MahasiswaDashboard: React.FC = () => {
     resetAchievementForm();
     setAchLinkedDelId(d.id);
     setAchCompTitle(d.competitionTitle);
+    setAchBranch(d.branch ?? '');
     setAchOrganizer(d.organizer);
     setAchCategory(d.category);
     setAchLevel(d.level);
@@ -403,8 +409,12 @@ export const MahasiswaDashboard: React.FC = () => {
 
   const handleSubmitAchievement = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!achTitle.trim() || !achCompTitle.trim() || !achAdvisor.name.trim()) {
-      pushToast('Lengkapi form prestasi', 'Judul karya, nama lomba, dan dosen pembimbing wajib diisi.', 'warning');
+    if (!achCompTitle.trim() || !achOrganizer.trim() || !achAdvisor.name.trim()) {
+      pushToast(
+        'Lengkapi form prestasi',
+        'Nama lomba, penyelenggara, dan dosen pembimbing wajib diisi.',
+        'warning'
+      );
       return;
     }
 
@@ -421,11 +431,15 @@ export const MahasiswaDashboard: React.FC = () => {
           ]
         : achPilkomMembers;
 
+    const cleanTitle = achTitle.trim() || undefined;
+    const cleanBranch = achBranch.trim() || undefined;
+
     const payload = {
       delegationId: achLinkedDelId,
-      title: achTitle.trim(),
+      title: cleanTitle,
       competitionTitle: achCompTitle.trim(),
-      organizer: achOrganizer.trim() || 'Panitia Penyelenggara',
+      branch: cleanBranch,
+      organizer: achOrganizer.trim(),
       category: achCategory,
       level: achLevel,
       rank: achRank,
@@ -457,7 +471,7 @@ export const MahasiswaDashboard: React.FC = () => {
         achPhotoPreview ??
         buildEventPhotoSvgDataUrl({
           title: `${achRank} — ${achCompTitle.trim()}`,
-          subtitle: `${achTitle.trim()} • PILKOM UPI`,
+          subtitle: `${[cleanBranch, cleanTitle].filter(Boolean).join(' • ') || achOrganizer.trim()} • PILKOM UPI`,
         }),
       summary: achSummary.trim() || 'Capaian prestasi mahasiswa Pendidikan Ilmu Komputer UPI.',
     };
@@ -479,8 +493,9 @@ export const MahasiswaDashboard: React.FC = () => {
   const startEditAchievement = (a: Achievement) => {
     setEditingAchId(a.id);
     setAchLinkedDelId(a.delegationId);
-    setAchTitle(a.title);
+    setAchTitle(a.title ?? '');
     setAchCompTitle(a.competitionTitle);
+    setAchBranch(a.branch ?? '');
     setAchOrganizer(a.organizer);
     setAchCategory(a.category);
     setAchLevel(a.level);
@@ -553,8 +568,8 @@ export const MahasiswaDashboard: React.FC = () => {
       ...myAchievements.map((a) => ({
         kind: 'prestasi' as const,
         id: a.id,
-        title: `${a.rank} — ${a.title}`,
-        subtitle: `${a.competitionTitle} • Pembimbing: ${a.advisor.name}`,
+        title: `${a.rank} — ${getAchievementHeadline(a)}`,
+        subtitle: `${getAchievementMetaLine(a)} • Pembimbing: ${a.advisor.name}`,
         statusLabel: a.status,
         bucket:
           a.status === 'Terverifikasi'
@@ -1485,21 +1500,6 @@ export const MahasiswaDashboard: React.FC = () => {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label htmlFor="ach-title" className="mb-1 block text-xs font-semibold text-slate-700">
-                    Judul Karya / Inovasi / Prestasi *
-                  </label>
-                  <input
-                    id="ach-title"
-                    type="text"
-                    required
-                    value={achTitle}
-                    onChange={(e) => setAchTitle(e.target.value)}
-                    placeholder="Contoh: AksaraAI — Asisten Belajar Bahasa Daerah"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
-                  />
-                </div>
-
-                <div>
                   <label htmlFor="ach-comp" className="mb-1 block text-xs font-semibold text-slate-700">
                     Nama Kompetisi / Ajang *
                   </label>
@@ -1509,7 +1509,21 @@ export const MahasiswaDashboard: React.FC = () => {
                     required
                     value={achCompTitle}
                     onChange={(e) => setAchCompTitle(e.target.value)}
-                    placeholder="Contoh: GEMASTIK XVIII"
+                    placeholder="Contoh: National Young Scientist Innovation 2026 (NYSI) / GEMASTIK XVIII"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="ach-branch" className="mb-1 block text-xs font-semibold text-slate-700">
+                    Cabang / Divisi Lomba <span className="font-normal text-slate-400">(opsional)</span>
+                  </label>
+                  <input
+                    id="ach-branch"
+                    type="text"
+                    value={achBranch}
+                    onChange={(e) => setAchBranch(e.target.value)}
+                    placeholder="Contoh: Cabang Bahasa Inggris (kosongkan jika tidak ada)"
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
                   />
                 </div>
@@ -1525,6 +1539,20 @@ export const MahasiswaDashboard: React.FC = () => {
                     value={achOrganizer}
                     onChange={(e) => setAchOrganizer(e.target.value)}
                     placeholder="Contoh: Puspresnas Kemdiktisaintek"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label htmlFor="ach-title" className="mb-1 block text-xs font-semibold text-slate-700">
+                    Judul Karya / Produk <span className="font-normal text-slate-400">(opsional — kosongkan jika lomba tanpa judul karya)</span>
+                  </label>
+                  <input
+                    id="ach-title"
+                    type="text"
+                    value={achTitle}
+                    onChange={(e) => setAchTitle(e.target.value)}
+                    placeholder="Contoh: AksaraAI — Asisten Belajar Bahasa Daerah"
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
                   />
                 </div>
@@ -1714,10 +1742,17 @@ export const MahasiswaDashboard: React.FC = () => {
                         <LevelBadge level={a.level} />
                         <StatusBadge status={a.status} />
                       </div>
-                      <h4 className="text-base font-extrabold text-slate-900">{a.title}</h4>
+                      <h4 className="text-base font-extrabold text-slate-900">
+                        {getAchievementHeadline(a)}
+                      </h4>
                       <p className="text-xs font-medium text-[#0B46C6]">
-                        {a.competitionTitle} • {a.organizer} ({a.year})
+                        {getAchievementMetaLine(a)} ({a.year})
                       </p>
+                      {a.title && (
+                        <p className="mt-0.5 text-xs text-slate-600">
+                          Karya: <strong>{a.title}</strong>
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -1843,7 +1878,7 @@ export const MahasiswaDashboard: React.FC = () => {
                 >
                   {eligibleAchievementsForSks.map((a) => (
                     <option key={a.id} value={a.id}>
-                      [{a.rank} {a.level}] {a.title} ({a.competitionTitle})
+                      [{a.rank} {a.level}] {getAchievementLabel(a)}
                     </option>
                   ))}
                 </select>
@@ -1978,7 +2013,7 @@ export const MahasiswaDashboard: React.FC = () => {
                       </div>
                       <h4 className="text-base font-extrabold text-slate-900">{r.targetCourse}</h4>
                       <p className="text-xs text-[#0B46C6]">
-                        Prestasi: {ach?.rank} {ach?.level} — {ach?.title}
+                        Prestasi: {ach?.rank} {ach?.level} — {ach ? getAchievementLabel(ach) : ''}
                       </p>
                       <p className="mt-2 text-xs text-slate-600">{r.relevanceNote}</p>
                     </div>

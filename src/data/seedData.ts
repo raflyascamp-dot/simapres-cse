@@ -1,7 +1,7 @@
 import type { SimprestasiDatabase } from '../types/simprestasi';
 import { buildCertificateSvgDataUrl, buildEventPhotoSvgDataUrl } from '../utils/helpers';
 
-export const SEED_VERSION = '2026-12-14-nysi2';
+export const SEED_VERSION = '2026-12-14-polaa1';
 
 export const SEED_DATABASE: SimprestasiDatabase = {
   students: [
@@ -349,8 +349,8 @@ export const SEED_DATABASE: SimprestasiDatabase = {
   achievements: [
     {
       id: 'ach-1',
-      title: 'Cabang Bahasa Inggris (Jenjang Mahasiswa)',
       competitionTitle: 'National Young Scientist Innovation 2026 (NYSI)',
+      branch: 'Cabang Bahasa Inggris',
       organizer: 'Pusat Olimpiade Sains Indonesia (POSI)',
       category: 'Olimpiade & Kebahasaan',
       level: 'Nasional',
