@@ -39,12 +39,14 @@ export const StudentChip: React.FC<StudentChipProps> = ({
       title={`Buka Portofolio ${student.name} (${student.nim})`}
       className={`group inline-flex items-center gap-2.5 rounded-tl-2xl rounded-br-2xl rounded-tr-[4px] rounded-bl-[4px] border border-slate-200/90 bg-white text-left shadow-[0_6px_18px_rgba(11,70,198,0.07)] transition-all hover:-translate-y-0.5 hover:border-[#0B46C6]/45 hover:shadow-[0_10px_24px_rgba(11,70,198,0.12)] ${
         fullWidth ? 'w-full' : ''
-      } ${compact ? 'px-2.5 py-1.5' : 'px-3 py-2'}`}
+      } ${compact ? 'p-1.5 pr-2.5' : 'p-2 pr-3'}`}
     >
       {student.photoUrl ? (
         <span
-          className={`flex shrink-0 items-end justify-center overflow-hidden rounded-tl-xl rounded-br-xl rounded-tr-[3px] rounded-bl-[3px] bg-[#2DD4BF] ${
-            compact ? 'h-8 w-8' : 'h-9 w-9'
+          className={`flex shrink-0 items-end justify-center overflow-hidden bg-[#2DD4BF] ${
+            compact
+              ? 'h-8 w-8 rounded-tl-[10px] rounded-br-[10px] rounded-tr-[2px] rounded-bl-[2px]'
+              : 'h-9 w-9 rounded-tl-lg rounded-br-lg rounded-tr-[2px] rounded-bl-[2px]'
           }`}
         >
           <img
@@ -55,8 +57,10 @@ export const StudentChip: React.FC<StudentChipProps> = ({
         </span>
       ) : (
         <span
-          className={`flex shrink-0 items-center justify-center rounded-tl-xl rounded-br-xl rounded-tr-[3px] rounded-bl-[3px] bg-[#2DD4BF] font-bold text-[#072B82] ${
-            compact ? 'h-8 w-8 text-[10px]' : 'h-9 w-9 text-xs'
+          className={`flex shrink-0 items-center justify-center bg-[#2DD4BF] font-bold text-[#072B82] ${
+            compact
+              ? 'h-8 w-8 rounded-tl-[10px] rounded-br-[10px] rounded-tr-[2px] rounded-bl-[2px] text-[10px]'
+              : 'h-9 w-9 rounded-tl-lg rounded-br-lg rounded-tr-[2px] rounded-bl-[2px] text-xs'
           }`}
         >
           {getInitials(student.name)}
