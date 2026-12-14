@@ -591,7 +591,7 @@ export const GuestPortal: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredStudents.map((stu) => {
             const count = verifiedAchievements.filter(
               (a) => a.submitterStudentId === stu.id || isStudentInRecord(a, stu.id, true)
@@ -599,38 +599,38 @@ export const GuestPortal: React.FC = () => {
             return (
               <article
                 key={stu.id}
-                className="group flex flex-col gap-5 rounded-[28px] border border-slate-200/80 bg-white p-4 shadow-[0_4px_24px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B46C6]/35 hover:shadow-[0_14px_34px_rgba(11,70,198,0.08)] sm:flex-row sm:items-stretch sm:p-5"
+                className="group flex items-stretch overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B46C6]/35 hover:shadow-[0_12px_28px_rgba(11,70,198,0.08)]"
               >
-                {/* Left Portrait Frame (Apple squircle nested radius) */}
+                {/* Left Transparent PNG Cutout standing flush on bottom edge (no background box) */}
                 <button
                   type="button"
                   onClick={() => openPortfolio(stu.id)}
                   aria-label={`Buka portofolio ${stu.name}`}
-                  className="relative flex aspect-[4/5] w-full shrink-0 items-end justify-center overflow-hidden rounded-[20px] bg-[#2DD4BF] pt-3 text-left sm:w-44"
+                  className="flex w-28 shrink-0 items-end justify-center self-stretch pt-3 pl-2 sm:w-32"
                 >
                   {stu.photoUrl ? (
                     <img
                       src={stu.photoUrl}
                       alt={stu.name}
-                      className="h-[94%] w-auto object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="h-auto max-h-44 w-full object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-3xl font-extrabold text-[#072B82]">
+                    <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-[18px] bg-slate-100 text-2xl font-extrabold text-[#072B82]">
                       {getInitials(stu.name)}
                     </div>
                   )}
                 </button>
 
                 {/* Right Clean Apple-Style Details */}
-                <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
+                <div className="flex min-w-0 flex-1 flex-col justify-between p-4 pl-2">
                   <div>
-                    <div className="flex items-center gap-1.5">
-                      <h3 className="truncate text-[18px] font-bold tracking-tight text-slate-900">
+                    <div className="flex items-center gap-1">
+                      <h3 className="truncate text-[15px] font-bold tracking-tight text-slate-900">
                         {stu.name}
                       </h3>
                       {count > 0 && (
                         <SealCheck
-                          size={18}
+                          size={15}
                           weight="fill"
                           className="shrink-0 text-emerald-500"
                           aria-label="Talenta Terverifikasi"
@@ -638,35 +638,30 @@ export const GuestPortal: React.FC = () => {
                       )}
                     </div>
 
-                    <p className="mt-0.5 text-xs font-medium text-slate-500">
-                      @{stu.username} • NIM {stu.nim} • Angkatan {stu.angkatan}
+                    <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500">
+                      @{stu.username} • Angk. {stu.angkatan}
                     </p>
 
-                    <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-slate-600">
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
                       {stu.bio}
                     </p>
 
-                    <div className="mt-3">
-                      <span className="block text-[11px] font-medium text-slate-400">
-                        Fokus &amp; Minat
-                      </span>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {stu.interests.slice(0, 3).map((int) => (
-                          <span
-                            key={int}
-                            className={`bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-white ${TAG_SHAPE_SM}`}
-                          >
-                            {int}
-                          </span>
-                        ))}
-                      </div>
+                    <div className="mt-2.5 flex flex-wrap gap-1">
+                      {stu.interests.slice(0, 2).map((int) => (
+                        <span
+                          key={int}
+                          className={`bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-white ${TAG_SHAPE_SM}`}
+                        >
+                          {int}
+                        </span>
+                      ))}
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700">
                       <Trophy
-                        size={15}
+                        size={13}
                         weight="duotone"
                         className="text-[#0B46C6]"
                         aria-hidden="true"
@@ -677,9 +672,9 @@ export const GuestPortal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openPortfolio(stu.id)}
-                      className="inline-flex items-center justify-center rounded-[14px] bg-[#072B82] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0B46C6]"
+                      className="inline-flex items-center justify-center rounded-[12px] bg-[#072B82] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#0B46C6]"
                     >
-                      Lihat Portofolio
+                      Portofolio
                     </button>
                   </div>
                 </div>
