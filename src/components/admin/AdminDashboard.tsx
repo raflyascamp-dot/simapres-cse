@@ -30,6 +30,7 @@ import {
   isStudentInRecord,
 } from '../../utils/helpers';
 import { DashboardShell, type SidebarNavItem } from '../layout/DashboardShell';
+import { CustomSelect } from '../shared/CustomSelect';
 import { LevelBadge, RankBadge, StatusBadge } from '../shared/StatusBadge';
 import { StudentChip } from '../shared/StudentChip';
 
@@ -1124,35 +1125,29 @@ export const AdminDashboard: React.FC = () => {
                 <label htmlFor="adm-comp-cat" className="mb-1 block text-xs font-semibold text-slate-700">
                   Kategori
                 </label>
-                <select
+                <CustomSelect
                   id="adm-comp-cat"
+                  ariaLabel="Kategori"
+                  size="sm"
+                  surface="soft"
                   value={compCat}
-                  onChange={(e) => setCompCat(e.target.value as CompetitionCategory)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setCompCat(val as CompetitionCategory)}
+                  options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+                />
               </div>
               <div>
                 <label htmlFor="adm-comp-lvl" className="mb-1 block text-xs font-semibold text-slate-700">
                   Tingkat
                 </label>
-                <select
+                <CustomSelect
                   id="adm-comp-lvl"
+                  ariaLabel="Tingkat"
+                  size="sm"
+                  surface="soft"
                   value={compLevel}
-                  onChange={(e) => setCompLevel(e.target.value as CompetitionLevel)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
-                >
-                  {LEVELS.map((l) => (
-                    <option key={l} value={l}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setCompLevel(val as CompetitionLevel)}
+                  options={LEVELS.map((l) => ({ value: l, label: l }))}
+                />
               </div>
               <div>
                 <label htmlFor="adm-comp-dl" className="mb-1 block text-xs font-semibold text-slate-700">

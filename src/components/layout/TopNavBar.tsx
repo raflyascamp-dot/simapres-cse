@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import { useApp } from '../../context/AppContext';
 import type { Role } from '../../types/simprestasi';
+import { CustomSelect } from '../shared/CustomSelect';
 
 interface TopNavBarProps {
   onNavigateGuestSection?: (sectionId: string) => void;
@@ -131,18 +132,22 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({ onNavigateGuestSection }) 
               <label htmlFor="demo-student-switch" className="sr-only">
                 Pilih Akun Mahasiswa Demo
               </label>
-              <select
-                id="demo-student-switch"
-                value={currentStudent.id}
-                onChange={(e) => setCurrentStudentId(e.target.value)}
-                className="max-w-[140px] rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800 xl:max-w-[165px]"
-              >
-                {db.students.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    @{s.username} ({s.nim})
-                  </option>
-                ))}
-              </select>
+              <div className="w-[148px] xl:w-[172px]">
+                <CustomSelect
+                  id="demo-student-switch"
+                  ariaLabel="Pilih Akun Mahasiswa Demo"
+                  size="sm"
+                  surface="white"
+                  align="right"
+                  menuMinWidth={230}
+                  value={currentStudent.id}
+                  onChange={setCurrentStudentId}
+                  options={db.students.map((s) => ({
+                    value: s.id,
+                    label: `@${s.username} (${s.nim})`,
+                  }))}
+                />
+              </div>
               <button
                 type="button"
                 onClick={() => openPortfolio(currentStudent.id)}
@@ -160,19 +165,22 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({ onNavigateGuestSection }) 
               <label htmlFor="demo-lecturer-switch" className="sr-only">
                 Pilih Akun Dosen Pembimbing Demo
               </label>
-              <select
-                id="demo-lecturer-switch"
-                value={currentLecturerId}
-                onChange={(e) => setCurrentLecturerId(e.target.value)}
-                className="max-w-[165px] rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800 xl:max-w-[205px]"
-              >
-                <option value="all">Semua Dosen PILKOM (Mode Review)</option>
-                {db.lecturers.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
+              <div className="w-[170px] xl:w-[210px]">
+                <CustomSelect
+                  id="demo-lecturer-switch"
+                  ariaLabel="Pilih Akun Dosen Pembimbing Demo"
+                  size="sm"
+                  surface="white"
+                  align="right"
+                  menuMinWidth={290}
+                  value={currentLecturerId}
+                  onChange={setCurrentLecturerId}
+                  options={[
+                    { value: 'all', label: 'Semua Dosen PILKOM (Mode Review)' },
+                    ...db.lecturers.map((l) => ({ value: l.id, label: l.name })),
+                  ]}
+                />
+              </div>
             </div>
           )}
 
@@ -254,18 +262,18 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({ onNavigateGuestSection }) 
               <label htmlFor="mobile-student-switch" className="block text-xs font-semibold text-slate-600">
                 Akun Mahasiswa Aktif
               </label>
-              <select
+              <CustomSelect
                 id="mobile-student-switch"
+                ariaLabel="Akun Mahasiswa Aktif"
+                size="sm"
+                surface="soft"
                 value={currentStudent.id}
-                onChange={(e) => setCurrentStudentId(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
-              >
-                {db.students.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} (@{s.username})
-                  </option>
-                ))}
-              </select>
+                onChange={setCurrentStudentId}
+                options={db.students.map((s) => ({
+                  value: s.id,
+                  label: `${s.name} (@${s.username})`,
+                }))}
+              />
             </div>
           )}
 
@@ -274,19 +282,18 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({ onNavigateGuestSection }) 
               <label htmlFor="mobile-lecturer-switch" className="block text-xs font-semibold text-slate-600">
                 Akun Dosen Pembimbing Aktif
               </label>
-              <select
+              <CustomSelect
                 id="mobile-lecturer-switch"
+                ariaLabel="Akun Dosen Pembimbing Aktif"
+                size="sm"
+                surface="soft"
                 value={currentLecturerId}
-                onChange={(e) => setCurrentLecturerId(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
-              >
-                <option value="all">Semua Dosen PILKOM (Mode Review)</option>
-                {db.lecturers.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setCurrentLecturerId}
+                options={[
+                  { value: 'all', label: 'Semua Dosen PILKOM (Mode Review)' },
+                  ...db.lecturers.map((l) => ({ value: l.id, label: l.name })),
+                ]}
+              />
             </div>
           )}
 

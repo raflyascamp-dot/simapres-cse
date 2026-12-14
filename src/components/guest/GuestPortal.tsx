@@ -29,6 +29,7 @@ import {
   isStudentInRecord,
 } from '../../utils/helpers';
 import { ChampionPosterBanner } from '../shared/ChampionPosterBanner';
+import { CustomSelect } from '../shared/CustomSelect';
 import { LevelBadge } from '../shared/StatusBadge';
 import { StudentChip } from '../shared/StudentChip';
 
@@ -460,65 +461,49 @@ export const GuestPortal: React.FC = () => {
             <label htmlFor="hof-year" className="sr-only">
               Filter Tahun
             </label>
-            <select
+            <CustomSelect
               id="hof-year"
+              ariaLabel="Filter Tahun"
               value={selectedYear}
-              onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] px-3 py-2.5 text-sm font-medium text-slate-800"
-            >
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y === 'Semua' ? 'Semua Tahun' : `Tahun ${y}`}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedYear}
+              options={years.map((y) => ({
+                value: y,
+                label: y === 'Semua' ? 'Semua Tahun' : `Tahun ${y}`,
+              }))}
+            />
           </div>
 
           <div className="md:col-span-2">
             <label htmlFor="hof-level" className="sr-only">
               Filter Tingkat Lomba
             </label>
-            <select
+            <CustomSelect
               id="hof-level"
+              ariaLabel="Filter Tingkat Lomba"
               value={selectedLevel}
-              onChange={(e) => setSelectedLevel(e.target.value as CompetitionLevel | 'Semua')}
-              className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] px-3 py-2.5 text-sm font-medium text-slate-800"
-            >
-              <option value="Semua">Semua Tingkat</option>
-              {LEVELS.map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  {lvl}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setSelectedLevel(val as CompetitionLevel | 'Semua')}
+              options={[
+                { value: 'Semua', label: 'Semua Tingkat' },
+                ...LEVELS.map((lvl) => ({ value: lvl, label: lvl })),
+              ]}
+            />
           </div>
 
           <div className="md:col-span-3">
             <label htmlFor="hof-category" className="sr-only">
               Filter Kategori Lomba
             </label>
-            <div className="relative">
-              <Funnel
-                size={15}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
-              />
-              <select
-                id="hof-category"
-                value={selectedCategory}
-                onChange={(e) =>
-                  setSelectedCategory(e.target.value as CompetitionCategory | 'Semua')
-                }
-                className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] py-2.5 pl-9 pr-3 text-sm font-medium text-slate-800"
-              >
-                <option value="Semua">Semua Kategori</option>
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              id="hof-category"
+              ariaLabel="Filter Kategori Lomba"
+              icon={<Funnel size={15} aria-hidden="true" />}
+              value={selectedCategory}
+              onChange={(val) => setSelectedCategory(val as CompetitionCategory | 'Semua')}
+              options={[
+                { value: 'Semua', label: 'Semua Kategori' },
+                ...CATEGORIES.map((cat) => ({ value: cat, label: cat })),
+              ]}
+            />
           </div>
         </div>
 

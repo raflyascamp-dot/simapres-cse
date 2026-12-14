@@ -50,6 +50,7 @@ import {
 } from '../../utils/helpers';
 import { DashboardShell, type SidebarNavItem } from '../layout/DashboardShell';
 import { AlmetPhotoUploadField } from '../shared/AlmetPhotoUploadField';
+import { CustomSelect } from '../shared/CustomSelect';
 import { LevelBadge, RankBadge, StatusBadge } from '../shared/StatusBadge';
 import { StatusStepper } from '../shared/StatusStepper';
 import { StudentChip } from '../shared/StudentChip';
@@ -1028,40 +1029,42 @@ export const MahasiswaDashboard: React.FC = () => {
               <label htmlFor="track-type-filter" className="sr-only">
                 Filter Jenis Pengajuan
               </label>
-              <select
+              <CustomSelect
                 id="track-type-filter"
+                ariaLabel="Filter Jenis Pengajuan"
+                size="sm"
                 value={trackTypeFilter}
-                onChange={(e) =>
-                  setTrackTypeFilter(
-                    e.target.value as 'semua' | 'delegasi' | 'prestasi' | 'rekognisi'
-                  )
+                onChange={(val) =>
+                  setTrackTypeFilter(val as 'semua' | 'delegasi' | 'prestasi' | 'rekognisi')
                 }
-                className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] px-3 py-2 text-xs font-semibold text-slate-800"
-              >
-                <option value="semua">Semua Jenis ({trackingItems.length})</option>
-                <option value="delegasi">Delegasi Lomba ({myDelegations.length})</option>
-                <option value="prestasi">Pelaporan Prestasi ({myAchievements.length})</option>
-                <option value="rekognisi">Konversi SKS ({myRecognitions.length})</option>
-              </select>
+                options={[
+                  { value: 'semua', label: `Semua Jenis (${trackingItems.length})` },
+                  { value: 'delegasi', label: `Delegasi Lomba (${myDelegations.length})` },
+                  { value: 'prestasi', label: `Pelaporan Prestasi (${myAchievements.length})` },
+                  { value: 'rekognisi', label: `Konversi SKS (${myRecognitions.length})` },
+                ]}
+              />
             </div>
 
             <div className="sm:col-span-3">
               <label htmlFor="track-status-filter" className="sr-only">
                 Filter Status
               </label>
-              <select
+              <CustomSelect
                 id="track-status-filter"
+                ariaLabel="Filter Status"
+                size="sm"
                 value={trackStatusFilter}
-                onChange={(e) =>
-                  setTrackStatusFilter(e.target.value as 'semua' | 'proses' | 'revisi' | 'selesai')
+                onChange={(val) =>
+                  setTrackStatusFilter(val as 'semua' | 'proses' | 'revisi' | 'selesai')
                 }
-                className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] px-3 py-2 text-xs font-semibold text-slate-800"
-              >
-                <option value="semua">Semua Progres</option>
-                <option value="proses">Sedang Diproses</option>
-                <option value="revisi">Perlu Revisi / Ditolak</option>
-                <option value="selesai">Selesai / Disetujui</option>
-              </select>
+                options={[
+                  { value: 'semua', label: 'Semua Progres' },
+                  { value: 'proses', label: 'Sedang Diproses' },
+                  { value: 'revisi', label: 'Perlu Revisi / Ditolak' },
+                  { value: 'selesai', label: 'Selesai / Disetujui' },
+                ]}
+              />
             </div>
           </div>
 
@@ -1257,21 +1260,21 @@ export const MahasiswaDashboard: React.FC = () => {
                   >
                     Pilih dari Papan Info Lomba atau Input Manual
                   </label>
-                  <select
+                  <CustomSelect
                     id="del-comp-select"
+                    ariaLabel="Pilih dari Papan Info Lomba atau Input Manual"
                     value={delCompId}
-                    onChange={(e) => handleSelectComp(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-[#F4F7FC] px-3.5 py-2.5 text-sm"
-                  >
-                    <option value="custom">-- Lomba Lainnya (Isi Judul Manual) --</option>
-                    {db.competitions
-                      .filter((c) => c.isOpen)
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          [{c.level}] {c.title}
-                        </option>
-                      ))}
-                  </select>
+                    onChange={handleSelectComp}
+                    options={[
+                      { value: 'custom', label: 'Lomba Lainnya (Isi Judul Manual)' },
+                      ...db.competitions
+                        .filter((c) => c.isOpen)
+                        .map((c) => ({
+                          value: c.id,
+                          label: `[${c.level}] ${c.title}`,
+                        })),
+                    ]}
+                  />
                 </div>
 
                 <div>
@@ -1317,18 +1320,14 @@ export const MahasiswaDashboard: React.FC = () => {
                   >
                     Kategori Bidang
                   </label>
-                  <select
+                  <CustomSelect
                     id="del-cat"
+                    ariaLabel="Kategori Bidang"
+                    surface="soft"
                     value={delCategory}
-                    onChange={(e) => setDelCategory(e.target.value as CompetitionCategory)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setDelCategory(val as CompetitionCategory)}
+                    options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+                  />
                 </div>
 
                 <div>
@@ -1338,18 +1337,14 @@ export const MahasiswaDashboard: React.FC = () => {
                   >
                     Tingkat Kompetisi
                   </label>
-                  <select
+                  <CustomSelect
                     id="del-lvl"
+                    ariaLabel="Tingkat Kompetisi"
+                    surface="soft"
                     value={delLevel}
-                    onChange={(e) => setDelLevel(e.target.value as CompetitionLevel)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
-                  >
-                    {LEVELS.map((l) => (
-                      <option key={l} value={l}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setDelLevel(val as CompetitionLevel)}
+                    options={LEVELS.map((l) => ({ value: l, label: l }))}
+                  />
                 </div>
               </div>
 
@@ -1623,54 +1618,42 @@ export const MahasiswaDashboard: React.FC = () => {
                   <label htmlFor="ach-rank" className="mb-1 block text-xs font-semibold text-slate-700">
                     Capaian / Peringkat *
                   </label>
-                  <select
+                  <CustomSelect
                     id="ach-rank"
+                    ariaLabel="Capaian atau Peringkat"
+                    surface="soft"
                     value={achRank}
-                    onChange={(e) => setAchRank(e.target.value as PlacementRank)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
-                  >
-                    {RANKS.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setAchRank(val as PlacementRank)}
+                    options={RANKS.map((r) => ({ value: r, label: r }))}
+                  />
                 </div>
 
                 <div>
                   <label htmlFor="ach-level" className="mb-1 block text-xs font-semibold text-slate-700">
                     Tingkat Lomba *
                   </label>
-                  <select
+                  <CustomSelect
                     id="ach-level"
+                    ariaLabel="Tingkat Lomba"
+                    surface="soft"
                     value={achLevel}
-                    onChange={(e) => setAchLevel(e.target.value as CompetitionLevel)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
-                  >
-                    {LEVELS.map((l) => (
-                      <option key={l} value={l}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setAchLevel(val as CompetitionLevel)}
+                    options={LEVELS.map((l) => ({ value: l, label: l }))}
+                  />
                 </div>
 
                 <div>
                   <label htmlFor="ach-cat" className="mb-1 block text-xs font-semibold text-slate-700">
                     Kategori Bidang
                   </label>
-                  <select
+                  <CustomSelect
                     id="ach-cat"
+                    ariaLabel="Kategori Bidang"
+                    surface="soft"
                     value={achCategory}
-                    onChange={(e) => setAchCategory(e.target.value as CompetitionCategory)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setAchCategory(val as CompetitionCategory)}
+                    options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+                  />
                 </div>
 
                 <div>
@@ -1933,18 +1916,18 @@ export const MahasiswaDashboard: React.FC = () => {
                 <label htmlFor="rec-ach" className="mb-1 block text-xs font-semibold text-slate-700">
                   Pilih Prestasi Eligible (Terverifikasi • Juara 1–3 Nasional) *
                 </label>
-                <select
+                <CustomSelect
                   id="rec-ach"
+                  ariaLabel="Pilih Prestasi Eligible"
+                  surface="soft"
+                  placeholder="Pilih prestasi eligible..."
                   value={recAchievementId || eligibleAchievementsForSks[0]?.id || ''}
-                  onChange={(e) => setRecAchievementId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm"
-                >
-                  {eligibleAchievementsForSks.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      [{a.rank} {a.level}] {getAchievementLabel(a)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setRecAchievementId}
+                  options={eligibleAchievementsForSks.map((a) => ({
+                    value: a.id,
+                    label: `[${a.rank} ${a.level}] ${getAchievementLabel(a)}`,
+                  }))}
+                />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -1952,19 +1935,17 @@ export const MahasiswaDashboard: React.FC = () => {
                   <label htmlFor="rec-course" className="mb-1 block text-xs font-semibold text-slate-700">
                     Mata Kuliah Tujuan Konversi *
                   </label>
-                  <select
+                  <CustomSelect
                     id="rec-course"
+                    ariaLabel="Mata Kuliah Tujuan Konversi"
+                    surface="soft"
                     value={recCourse}
-                    onChange={(e) => setRecCourse(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
-                  >
-                    {PILKOM_COURSES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                    <option value="__custom__">Mata Kuliah Lainnya (Tulis Manual)...</option>
-                  </select>
+                    onChange={setRecCourse}
+                    options={[
+                      ...PILKOM_COURSES.map((c) => ({ value: c, label: c })),
+                      { value: '__custom__', label: 'Mata Kuliah Lainnya (Tulis Manual)...' },
+                    ]}
+                  />
                   {recCourse === '__custom__' && (
                     <input
                       type="text"
@@ -1981,18 +1962,17 @@ export const MahasiswaDashboard: React.FC = () => {
                   <label htmlFor="rec-sks" className="mb-1 block text-xs font-semibold text-slate-700">
                     Bobot SKS
                   </label>
-                  <select
+                  <CustomSelect
                     id="rec-sks"
-                    value={recCredits}
-                    onChange={(e) => setRecCredits(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm"
-                  >
-                    {[2, 3, 4].map((n) => (
-                      <option key={n} value={n}>
-                        {n} SKS
-                      </option>
-                    ))}
-                  </select>
+                    ariaLabel="Bobot SKS"
+                    surface="soft"
+                    value={String(recCredits)}
+                    onChange={(val) => setRecCredits(Number(val))}
+                    options={[2, 3, 4].map((n) => ({
+                      value: String(n),
+                      label: `${n} SKS`,
+                    }))}
+                  />
                 </div>
               </div>
 

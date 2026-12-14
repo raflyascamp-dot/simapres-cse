@@ -16,6 +16,7 @@ import type {
   TeamMemberPilkom,
 } from '../../types/simprestasi';
 import { TAG_SHAPE_SM, getInitials, getStudentFromList } from '../../utils/helpers';
+import { CustomSelect } from './CustomSelect';
 import { MemberConfirmationPill } from './StatusBadge';
 
 interface TeamAndAdvisorFieldsProps {
@@ -427,11 +428,13 @@ export const TeamAndAdvisorFields: React.FC<TeamAndAdvisorFieldsProps> = ({
             <label htmlFor="pilkom-advisor-select" className="sr-only">
               Pilih Dosen Pembimbing PILKOM
             </label>
-            <select
+            <CustomSelect
               id="pilkom-advisor-select"
+              ariaLabel="Pilih Dosen Pembimbing PILKOM"
+              surface="soft"
               value={advisor.lecturerId ?? ''}
-              onChange={(e) => {
-                const lec = db.lecturers.find((l) => l.id === e.target.value);
+              onChange={(lecId) => {
+                const lec = db.lecturers.find((l) => l.id === lecId);
                 if (lec) {
                   onAdvisorChange({
                     type: 'pilkom',
@@ -441,14 +444,11 @@ export const TeamAndAdvisorFields: React.FC<TeamAndAdvisorFieldsProps> = ({
                   });
                 }
               }}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900"
-            >
-              {db.lecturers.map((lec) => (
-                <option key={lec.id} value={lec.id}>
-                  {lec.name}
-                </option>
-              ))}
-            </select>
+              options={db.lecturers.map((lec) => ({
+                value: lec.id,
+                label: lec.name,
+              }))}
+            />
             <p className="mt-1.5 flex items-center gap-1 text-[11px] text-emerald-700">
               <CheckCircle size={12} weight="fill" aria-hidden="true" />
               Pengajuan akan muncul otomatis di dashboard validasi dosen bersangkutan.

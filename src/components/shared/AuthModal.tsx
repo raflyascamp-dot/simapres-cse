@@ -10,6 +10,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import type { Role } from '../../types/simprestasi';
 import { AlmetPhotoUploadField } from './AlmetPhotoUploadField';
+import { CustomSelect } from './CustomSelect';
 
 export const AuthModal: React.FC = () => {
   const {
@@ -276,18 +277,18 @@ export const AuthModal: React.FC = () => {
                   <label htmlFor="reg-angkatan" className="mb-1 block text-xs font-semibold text-slate-700">
                     Angkatan
                   </label>
-                  <select
+                  <CustomSelect
                     id="reg-angkatan"
+                    ariaLabel="Angkatan"
+                    size="sm"
+                    surface="soft"
                     value={regAngkatan}
-                    onChange={(e) => setRegAngkatan(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
-                  >
-                    {['2021', '2022', '2023', '2024', '2025', '2026'].map((yr) => (
-                      <option key={yr} value={yr}>
-                        {yr}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setRegAngkatan}
+                    options={['2021', '2022', '2023', '2024', '2025', '2026'].map((yr) => ({
+                      value: yr,
+                      label: yr,
+                    }))}
+                  />
                 </div>
               </div>
 
