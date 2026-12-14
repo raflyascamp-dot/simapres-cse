@@ -433,6 +433,12 @@ export function exportAchievementsToCsv(
  * Pattern A achievement display helpers:
  * Always use competitionTitle as the primary headline, with optional branch & work title.
  */
+export function getAchievementCardBadge(
+  a: Pick<Achievement, 'branch' | 'category'>
+): string {
+  return a.branch?.trim() || a.category;
+}
+
 export function getAchievementHeadline(a: Pick<Achievement, 'competitionTitle'>): string {
   return a.competitionTitle;
 }

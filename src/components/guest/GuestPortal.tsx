@@ -22,8 +22,8 @@ import {
   LEVELS,
   TAG_SHAPE_SM,
   formatDateID,
+  getAchievementCardBadge,
   getAchievementHeadline,
-  getAchievementMetaLine,
   getDaysUntil,
   getInitials,
   isStudentInRecord,
@@ -580,19 +580,12 @@ export const GuestPortal: React.FC = () => {
                     <span
                       className={`inline-block bg-[#072B82] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white ${TAG_SHAPE_SM}`}
                     >
-                      {ach.category}
+                      {getAchievementCardBadge(ach)}
                     </span>
                     <h3 className="mt-2 line-clamp-2 text-base font-extrabold text-slate-900">
                       {getAchievementHeadline(ach)}
                     </h3>
-                    <p className="mt-1 text-xs font-semibold text-[#0B46C6]">
-                      {getAchievementMetaLine(ach)}
-                    </p>
-                    {ach.title && (
-                      <p className="mt-1 line-clamp-1 text-xs font-medium text-slate-600">
-                        Karya: <strong className="font-semibold text-slate-800">{ach.title}</strong>
-                      </p>
-                    )}
+                    <p className="mt-1 text-xs font-semibold text-[#0B46C6]">{ach.organizer}</p>
 
                     {/* Clickable PILKOM Members */}
                     <div className="mt-4">
