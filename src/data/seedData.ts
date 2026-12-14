@@ -1,7 +1,7 @@
 import type { SimprestasiDatabase } from '../types/simprestasi';
 import { buildCertificateSvgDataUrl, buildEventPhotoSvgDataUrl } from '../utils/helpers';
 
-export const SEED_VERSION = '2026-12-14-nysi1';
+export const SEED_VERSION = '2026-12-14-nysi2';
 
 export const SEED_DATABASE: SimprestasiDatabase = {
   students: [
@@ -369,9 +369,10 @@ export const SEED_DATABASE: SimprestasiDatabase = {
       ],
       externalMembers: [],
       advisor: {
-        type: 'external',
-        name: 'Mandiri (Prodi PILKOM UPI)',
-        institution: 'Pendidikan Ilmu Komputer FPMIPA UPI',
+        type: 'pilkom',
+        lecturerId: 'lec-14',
+        name: 'Latifahny Aridia Alfitri, S.Pd., M.Cs.',
+        institution: 'Pendidikan Ilmu Komputer UPI',
       },
       certificateFile: 'sertifikat-nysi-2026-tuska.pdf',
       certificatePreview: buildCertificateSvgDataUrl({
@@ -392,7 +393,7 @@ export const SEED_DATABASE: SimprestasiDatabase = {
       summary:
         'Meraih Medali Emas pada kompetisi National Young Scientist Innovation 2026 (NYSI) cabang Bahasa Inggris jenjang mahasiswa yang diselenggarakan oleh Pusat Olimpiade Sains Indonesia (POSI).',
       status: 'Terverifikasi',
-      verifiedBy: 'Admin Prodi PILKOM',
+      verifiedBy: 'Latifahny Aridia Alfitri, S.Pd., M.Cs.',
       createdAt: '2026-09-09T09:00:00Z',
     },
   ],
