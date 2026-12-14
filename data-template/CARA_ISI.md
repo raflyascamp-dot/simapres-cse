@@ -41,6 +41,7 @@ Tidak wajib pakai CSV ini — kamu juga boleh langsung:
 - `Regional`
 - `Nasional`
 - `Internasional`
+- `AMLI`
 
 ### `peringkat`
 - `Juara 1`

@@ -10,7 +10,7 @@ export type CompetitionCategory =
   | 'Olimpiade & Kebahasaan'
   | 'Non-Akademik';
 
-export type CompetitionLevel = 'Regional' | 'Nasional' | 'Internasional';
+export type CompetitionLevel = 'Regional' | 'Nasional' | 'Internasional' | 'AMLI';
 
 export type VerificationStatus = 'Menunggu Validasi' | 'Terverifikasi' | 'Ditolak';
 

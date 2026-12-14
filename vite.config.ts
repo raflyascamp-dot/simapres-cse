@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     host: true,
     watch: {
-      ignored: ['**/src/Foto/**'],
+      ignored: ['**/src/Foto/**', '**/public/students/**', '**/data-template/**'],
     },
   },
 });

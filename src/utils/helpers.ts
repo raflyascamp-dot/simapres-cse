@@ -24,7 +24,7 @@ export const CATEGORIES: CompetitionCategory[] = [
   'Non-Akademik',
 ];
 
-export const LEVELS: CompetitionLevel[] = ['Regional', 'Nasional', 'Internasional'];
+export const LEVELS: CompetitionLevel[] = ['Regional', 'Nasional', 'Internasional', 'AMLI'];
 
 export const RANKS: PlacementRank[] = [
   'Juara 1',
@@ -128,6 +128,8 @@ export function getLevelBadgeClasses(level: CompetitionLevel): string {
       return 'bg-[#BE123C] text-white border-rose-900 shadow-xs';
     case 'Nasional':
       return 'bg-[#0B46C6] text-white border-[#072B82] shadow-xs';
+    case 'AMLI':
+      return 'bg-violet-700 text-white border-violet-800 shadow-xs';
     case 'Regional':
       return 'bg-teal-700 text-white border-teal-800 shadow-xs';
   }

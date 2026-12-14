@@ -90,7 +90,14 @@ export const AdminDashboard: React.FC = () => {
   const yearlyStats = useMemo(() => {
     const map = new Map<
       number,
-      { year: number; Regional: number; Nasional: number; Internasional: number; total: number }
+      {
+        year: number;
+        Regional: number;
+        Nasional: number;
+        Internasional: number;
+        AMLI: number;
+        total: number;
+      }
     >();
     verifiedAchievements.forEach((a) => {
       const current = map.get(a.year) ?? {
@@ -98,6 +105,7 @@ export const AdminDashboard: React.FC = () => {
         Regional: 0,
         Nasional: 0,
         Internasional: 0,
+        AMLI: 0,
         total: 0,
       };
       current[a.level] += 1;
@@ -618,7 +626,7 @@ export const AdminDashboard: React.FC = () => {
                     Tren Prestasi Terverifikasi per Tahun
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Distribusi tingkat Regional, Nasional, dan Internasional
+                    Distribusi tingkat Regional, Nasional, Internasional, dan AMLI
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3 text-[11px] font-semibold">
@@ -627,6 +635,9 @@ export const AdminDashboard: React.FC = () => {
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-xs bg-[#0B46C6]" /> Nasional
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-xs bg-violet-700" /> AMLI
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-xs bg-[#BE123C]" /> Internasional
@@ -641,7 +652,7 @@ export const AdminDashboard: React.FC = () => {
                       <span className="font-bold text-slate-800">Tahun {row.year}</span>
                       <span className="font-bold text-[#0B46C6]">
                         {row.total} Prestasi ({row.Internasional} Global • {row.Nasional} Nas •{' '}
-                        {row.Regional} Reg)
+                        {row.AMLI} AMLI • {row.Regional} Reg)
                       </span>
                     </div>
                     <div className="flex h-6 w-full overflow-hidden rounded-lg bg-slate-100">
@@ -661,6 +672,15 @@ export const AdminDashboard: React.FC = () => {
                           title={`Nasional: ${row.Nasional}`}
                         >
                           {row.Nasional}
+                        </div>
+                      )}
+                      {row.AMLI > 0 && (
+                        <div
+                          style={{ width: `${(row.AMLI / maxYearTotal) * 100}%` }}
+                          className="flex items-center justify-center bg-violet-700 text-[10px] font-extrabold text-white"
+                          title={`AMLI: ${row.AMLI}`}
+                        >
+                          {row.AMLI}
                         </div>
                       )}
                       {row.Internasional > 0 && (
