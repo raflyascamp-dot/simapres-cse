@@ -769,9 +769,10 @@ export const MahasiswaDashboard: React.FC = () => {
 
             {totalPendingConfirmations === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-200 bg-[#F4F7FC] p-6 text-center text-xs text-slate-500">
-                Tidak ada undangan tag tim yang menunggu konfirmasi. Coba ganti akun mahasiswa di
-                bar atas (misal ke <strong>@siti.aulia</strong> atau <strong>@farhan.hakim</strong>)
-                untuk menguji alur konfirmasi anggota tim!
+                Tidak ada undangan tag tim yang menunggu konfirmasi. Saat anggota tim menandai{' '}
+                <strong>@{currentStudent.username}</strong> di pendaftaran lomba (misal dengan akun{' '}
+                <strong>@amelia</strong> atau <strong>@rafli</strong>), notifikasi konfirmasi akan
+                muncul di sini!
               </div>
             ) : (
               <div className="space-y-3">

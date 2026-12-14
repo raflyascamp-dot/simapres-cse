@@ -22,18 +22,18 @@ export const AuthModal: React.FC = () => {
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [loginRole, setLoginRole] = useState<Exclude<Role, 'guest'>>('mahasiswa');
-  const [identifier, setIdentifier] = useState('raka.pratama');
-  const [password, setPassword] = useState('pilkom123');
+  const [identifier, setIdentifier] = useState('tuska');
+  const [password, setPassword] = useState('juara');
 
   // Register state
   const [regName, setRegName] = useState('');
   const [regUsername, setRegUsername] = useState('');
   const [regNim, setRegNim] = useState('');
-  const [regAngkatan, setRegAngkatan] = useState('2024');
+  const [regAngkatan, setRegAngkatan] = useState('2025');
   const [regEmail, setRegEmail] = useState('');
   const [regInterests, setRegInterests] = useState('Web Development, UI/UX');
   const [regPhotoUrl, setRegPhotoUrl] = useState<string | undefined>(undefined);
-  const [regPassword, setRegPassword] = useState('pilkom123');
+  const [regPassword, setRegPassword] = useState('juara');
 
   if (!authModalOpen) return null;
 
@@ -57,7 +57,7 @@ export const AuthModal: React.FC = () => {
         .map((s) => s.trim())
         .filter(Boolean),
       photoUrl: regPhotoUrl,
-      password: regPassword || 'pilkom123',
+      password: regPassword || 'juara',
     });
   };
 
@@ -131,8 +131,8 @@ export const AuthModal: React.FC = () => {
                       onClick={() => {
                         setLoginRole(item.id);
                         if (item.id === 'mahasiswa') {
-                          setIdentifier('raka.pratama');
-                          setPassword('pilkom123');
+                          setIdentifier('tuska');
+                          setPassword('juara');
                         } else if (item.id === 'dosen') {
                           setIdentifier(db.lecturers[12]?.email ?? 'yogiprasetyo@upi.edu');
                           setPassword('dosen123');
@@ -198,8 +198,8 @@ export const AuthModal: React.FC = () => {
                 </p>
                 {loginRole === 'mahasiswa' ? (
                   <p className="mt-0.5">
-                    Username: <code>raka.pratama</code> / <code>nadia.putri</code> /{' '}
-                    <code>farhan.hakim</code> • Sandi: <code>pilkom123</code>
+                    Username: <code>tuska</code> / <code>amelia</code> /{' '}
+                    <code>rafli</code> • Sandi: <code>juara</code>
                   </p>
                 ) : (
                   <p className="mt-0.5">

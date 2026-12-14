@@ -520,7 +520,24 @@ export const GuestPortal: React.FC = () => {
         </div>
 
         {/* Grid of Verified Achievements */}
-        {filteredAchievements.length === 0 ? (
+        {verifiedAchievements.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <p className="text-sm font-bold text-slate-800">
+              Belum ada prestasi terverifikasi yang ditayangkan.
+            </p>
+            <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">
+              Data akun mahasiswa PILKOM sudah siap. Login sebagai Mahasiswa atau Admin Prodi
+              untuk mulai menginput dan memverifikasi capaian prestasi.
+            </p>
+            <button
+              type="button"
+              onClick={openAuthModal}
+              className="mt-4 rounded-tl-xl rounded-br-xl rounded-tr-[4px] rounded-bl-[4px] bg-[#072B82] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0B46C6]"
+            >
+              Masuk / Input Prestasi
+            </button>
+          </div>
+        ) : filteredAchievements.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
             <p className="text-sm font-semibold text-slate-700">
               Tidak ditemukan prestasi yang cocok dengan filter saat ini.
@@ -685,12 +702,14 @@ export const GuestPortal: React.FC = () => {
                 key={stu.id}
                 className="group flex items-stretch overflow-hidden rounded-tl-3xl rounded-br-3xl rounded-tr-md rounded-bl-md border border-slate-200/90 bg-white shadow-[0_10px_30px_rgba(11,70,198,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B46C6]/35 hover:shadow-[0_16px_38px_rgba(11,70,198,0.13)]"
               >
-                {/* Left Transparent PNG Cutout (1080x1250 proportion, flush bottom, zero box background) */}
+                {/* Left Transparent PNG Cutout or Clean Initials Placeholder */}
                 <button
                   type="button"
                   onClick={() => openPortfolio(stu.id)}
                   aria-label={`Buka portofolio ${stu.name}`}
-                  className={`flex aspect-[1080/1250] shrink-0 items-end justify-center self-end pl-2 pt-2 ${
+                  className={`flex aspect-[1080/1250] shrink-0 justify-center pl-2 ${
+                    stu.photoUrl ? 'items-end self-end pt-2' : 'items-center self-center py-3'
+                  } ${
                     dirCols === 4 ? 'w-32 sm:w-36 lg:w-28' : 'w-32 sm:w-36 lg:w-[152px]'
                   }`}
                 >
@@ -701,7 +720,11 @@ export const GuestPortal: React.FC = () => {
                       className="h-full w-full object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-tl-2xl rounded-br-2xl rounded-tr-sm rounded-bl-sm bg-slate-100 text-2xl font-extrabold text-[#072B82]">
+                    <div
+                      className={`flex items-center justify-center rounded-tl-2xl rounded-br-2xl rounded-tr-sm rounded-bl-sm border border-slate-200/80 bg-gradient-to-br from-[#EEF4FF] to-[#E2E8F0] font-extrabold text-[#072B82] shadow-2xs transition-transform duration-300 group-hover:scale-[1.03] ${
+                        dirCols === 4 ? 'h-20 w-20 text-xl' : 'h-24 w-24 text-2xl'
+                      }`}
+                    >
                       {getInitials(stu.name)}
                     </div>
                   )}

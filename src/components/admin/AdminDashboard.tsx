@@ -201,7 +201,7 @@ export const AdminDashboard: React.FC = () => {
       email: newStuEmail.trim() || `${newStuUsername.trim().toLowerCase()}@upi.edu`,
       bio: `Mahasiswa Pendidikan Ilmu Komputer angkatan ${newStuAngkatan} FPMIPA UPI.`,
       interests: ['Inovasi Digital', 'Ilmu Komputer'],
-      password: 'pilkom123',
+      password: 'juara',
     });
     if (ok) {
       setNewStuName('');

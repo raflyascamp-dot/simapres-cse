@@ -19,3 +19,6 @@ dist-ssr/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Raw portrait drop folder (served copy lives in public/students/)
+src/Foto/
