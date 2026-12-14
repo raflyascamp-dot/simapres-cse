@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { SEED_DATABASE } from '../data/seedData';
+import { SEED_DATABASE, SEED_VERSION } from '../data/seedData';
 import type {
   Achievement,
   CompetitionInfo,
@@ -13,8 +13,9 @@ import type {
   VerificationStatus,
 } from '../types/simprestasi';
 
-const STORAGE_KEY = 'simprestasi_pilkom_db_v4';
+const STORAGE_KEY = 'simprestasi_pilkom_db_v5';
 const SESSION_KEY = 'simprestasi_pilkom_session_v4';
+const SEED_VERSION_KEY = 'simprestasi_pilkom_seed_version_v5';
 
 interface ToastItem {
   id: string;
@@ -132,27 +133,36 @@ const GRADIENTS = [
   'from-teal-600 to-sky-500',
 ];
 
+function mergeSeedById<T extends { id: string }>(seedItems: T[], existingItems: T[]): T[] {
+  const seedIds = new Set(seedItems.map((item) => item.id));
+  const customItems = existingItems.filter((item) => !seedIds.has(item.id));
+  return [...seedItems, ...customItems];
+}
+
 function loadInitialDatabase(): SimprestasiDatabase {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
+    const savedSeedVersion = localStorage.getItem(SEED_VERSION_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as SimprestasiDatabase;
       if (parsed && Array.isArray(parsed.students) && Array.isArray(parsed.achievements)) {
-        // Backfill demo portrait photoUrl & competition posters if upgrading from older cached state
-        parsed.students = parsed.students.map((stu) => {
-          if (stu.photoUrl) return stu;
-          const seedMatch = SEED_DATABASE.students.find((s) => s.id === stu.id);
-          return seedMatch?.photoUrl ? { ...stu, photoUrl: seedMatch.photoUrl } : stu;
-        });
-        if (
-          !Array.isArray(parsed.competitions) ||
-          !parsed.competitions.some((c) => Boolean(c.posterUrl))
-        ) {
-          parsed.competitions = SEED_DATABASE.competitions;
+        if (savedSeedVersion !== SEED_VERSION) {
+          const merged: SimprestasiDatabase = {
+            students: mergeSeedById(SEED_DATABASE.students, parsed.students),
+            lecturers: mergeSeedById(SEED_DATABASE.lecturers, parsed.lecturers ?? []),
+            competitions: mergeSeedById(SEED_DATABASE.competitions, parsed.competitions ?? []),
+            delegations: mergeSeedById(SEED_DATABASE.delegations, parsed.delegations ?? []),
+            achievements: mergeSeedById(SEED_DATABASE.achievements, parsed.achievements),
+            recognitions: mergeSeedById(SEED_DATABASE.recognitions, parsed.recognitions ?? []),
+          };
+          localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          return merged;
         }
         return parsed;
       }
     }
+    localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
   } catch {
     // Fallback to clean seed data
   }
@@ -197,6 +207,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
     } catch {
       // Ignore quota errors on large demo file previews
     }
@@ -350,6 +361,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const resetDemoData = () => {
     setDb(SEED_DATABASE);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_DATABASE));
+    localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
     pushToast('Data Demo Direset', 'Seluruh data kembali ke kondisi awal PILKOM.', 'info');
   };
 

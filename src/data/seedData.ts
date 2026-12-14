@@ -1,6 +1,8 @@
 import type { SimprestasiDatabase } from '../types/simprestasi';
 import { buildCertificateSvgDataUrl, buildEventPhotoSvgDataUrl } from '../utils/helpers';
 
+export const SEED_VERSION = '2026-12-14-nysi1';
+
 export const SEED_DATABASE: SimprestasiDatabase = {
   students: [
     {
