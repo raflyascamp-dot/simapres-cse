@@ -56,8 +56,7 @@ export const StudentPortfolioModal: React.FC = () => {
     >
       <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-[#F4F7FC] shadow-2xl">
         {/* Top Hero Profile Banner */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#072B82] via-[#0B46C6] to-[#0E56E0] px-6 py-7 text-white">
-          <div className="cse-hero-grid pointer-events-none absolute inset-0 opacity-40" />
+        <div className="relative overflow-hidden bg-[#072B82] px-6 py-7 text-white">
           <div className="relative flex flex-wrap items-start justify-between gap-4">
             <div className="flex flex-wrap items-center gap-4">
               {student.photoUrl ? (

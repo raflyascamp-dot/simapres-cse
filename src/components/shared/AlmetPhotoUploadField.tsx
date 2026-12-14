@@ -66,9 +66,9 @@ export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
                 className="h-[92%] w-auto object-contain object-bottom drop-shadow-[0_8px_14px_rgba(7,43,130,0.5)]"
               />
             ) : (
-              <div className="mb-5 flex flex-col items-center text-center text-white drop-shadow">
-                <Camera size={22} aria-hidden="true" />
-                <span className="mt-1 text-[10px] font-bold">Belum ada foto</span>
+              <div className="mb-7 flex flex-col items-center text-center text-[#051E5E]">
+                <Camera size={20} weight="duotone" aria-hidden="true" />
+                <span className="mt-0.5 text-[10px] font-extrabold">Belum ada foto</span>
               </div>
             )}
           </div>

@@ -69,7 +69,7 @@ export const AuthModal: React.FC = () => {
       aria-labelledby="auth-modal-title"
     >
       <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between bg-gradient-to-r from-[#072B82] to-[#0B46C6] px-6 py-4 text-white">
+        <div className="flex items-center justify-between bg-[#072B82] px-6 py-4 text-white">
           <div className="flex items-center gap-2.5">
             <GraduationCap size={22} weight="fill" className="text-[#2DD4BF]" aria-hidden="true" />
             <div>

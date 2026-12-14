@@ -36,7 +36,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         <aside className="lg:col-span-3">
           <div className="sticky top-20 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
             {/* Deep Sapphire Sidebar Identity Card */}
-            <div className="bg-gradient-to-br from-[#072B82] to-[#0B46C6] p-5 text-white">
+            <div className="bg-[#072B82] p-5 text-white">
               <span
                 className={`inline-block bg-[#2DD4BF] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#072B82] ${TAG_SHAPE_SM}`}
               >
