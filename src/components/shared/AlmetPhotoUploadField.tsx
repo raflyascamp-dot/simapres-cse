@@ -44,37 +44,28 @@ export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        {/* Live Preview on Simplified CSE Poster Backdrop */}
+        {/* Live 1:1 Mint Preview */}
         <div
-          className={`relative aspect-[1024/577] shrink-0 overflow-hidden rounded-xl bg-[#072B82] shadow-md ${
-            compact ? 'w-44' : 'w-52 sm:w-56'
+          className={`relative aspect-square shrink-0 overflow-hidden rounded-2xl bg-[#2DD4BF] shadow-sm ring-1 ring-teal-500/20 ${
+            compact ? 'w-28 sm:w-32' : 'w-32 sm:w-36'
           }`}
         >
-          <img
-            src="/cse-poster-bg.png"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70 saturate-[0.78]"
-          />
-
-          <div
-            className={`relative z-10 flex h-full justify-center px-4 ${
-              photoUrl ? 'items-end pt-[14%]' : 'items-center'
-            }`}
-          >
-            {photoUrl ? (
+          {photoUrl ? (
+            <div className="flex h-full w-full items-start justify-center pt-[8%]">
               <img
                 src={photoUrl}
                 alt={`Preview ${studentName}`}
-                className="h-[92%] w-auto object-contain object-bottom drop-shadow-[0_10px_18px_rgba(7,43,130,0.45)]"
+                className="h-full w-full scale-[1.04] object-cover object-top drop-shadow-[0_8px_16px_rgba(7,43,130,0.18)]"
               />
-            ) : (
-              <div className="flex flex-col items-center text-center text-white drop-shadow-sm">
-                <Camera size={22} weight="duotone" aria-hidden="true" />
-                <span className="mt-1 text-[10px] font-extrabold">Belum ada foto</span>
-              </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center px-3 text-center text-[#072B82]">
+              <Camera size={24} weight="duotone" aria-hidden="true" />
+              <span className="mt-1.5 text-[11px] font-extrabold leading-tight">
+                Belum ada foto
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Upload & Transparent Helper Controls */}
