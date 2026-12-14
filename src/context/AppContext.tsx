@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { SEED_DATABASE, SEED_VERSION } from '../data/seedData';
+import { SEED_DATABASE } from '../data/seedData';
+import { apiRequest } from '../lib/api';
 import type {
   Achievement,
   CompetitionInfo,
@@ -13,9 +14,8 @@ import type {
   VerificationStatus,
 } from '../types/simprestasi';
 
-const STORAGE_KEY = 'simprestasi_pilkom_db_v5';
-const SESSION_KEY = 'simprestasi_pilkom_session_v4';
-const SEED_VERSION_KEY = 'simprestasi_pilkom_seed_version_v5';
+const LEGACY_STORAGE_KEY = 'simprestasi_pilkom_db_v5';
+const LEGACY_SYNCED_FLAG = 'simprestasi_mysql_synced_v1';
 
 interface ToastItem {
   id: string;
@@ -125,114 +125,48 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const GRADIENTS = [
-  'from-[#0B46C6] to-[#38BDF8]',
-  'from-[#072B82] to-[#2DD4BF]',
-  'from-[#BE123C] to-[#FB7185]',
-  'from-indigo-700 to-cyan-400',
-  'from-teal-600 to-sky-500',
-];
-
-function mergeSeedById<T extends { id: string }>(seedItems: T[], existingItems: T[]): T[] {
-  const seedIds = new Set(seedItems.map((item) => item.id));
-  const customItems = existingItems.filter((item) => !seedIds.has(item.id));
-  return [...seedItems, ...customItems];
-}
-
-function loadInitialDatabase(): SimprestasiDatabase {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const savedSeedVersion = localStorage.getItem(SEED_VERSION_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as SimprestasiDatabase;
-      if (parsed && Array.isArray(parsed.students) && Array.isArray(parsed.achievements)) {
-        if (savedSeedVersion !== SEED_VERSION) {
-          const merged: SimprestasiDatabase = {
-            students: mergeSeedById(SEED_DATABASE.students, parsed.students),
-            lecturers: mergeSeedById(SEED_DATABASE.lecturers, parsed.lecturers ?? []),
-            competitions: mergeSeedById(SEED_DATABASE.competitions, parsed.competitions ?? []),
-            delegations: mergeSeedById(SEED_DATABASE.delegations, parsed.delegations ?? []),
-            achievements: mergeSeedById(SEED_DATABASE.achievements, parsed.achievements),
-            recognitions: mergeSeedById(SEED_DATABASE.recognitions, parsed.recognitions ?? []),
-          };
-          localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-          return merged;
-        }
-        return parsed;
-      }
-    }
-    localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
-  } catch {
-    // Fallback to clean seed data
-  }
-  return SEED_DATABASE;
-}
-
-function loadInitialSession(): SessionState {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as SessionState;
-      if (parsed && parsed.role) return parsed;
-    }
-  } catch {
-    // Default session
-  }
-  return {
-    role: 'guest',
-    studentId: SEED_DATABASE.students[0].id,
-    lecturerId: 'lec-13',
+function extractNewLegacyRecords(
+  legacy: SimprestasiDatabase,
+  serverDb: SimprestasiDatabase
+): Partial<SimprestasiDatabase> | null {
+  const diff = <T extends { id: string }>(localItems: T[] | undefined, remoteItems: T[]) => {
+    if (!Array.isArray(localItems)) return [];
+    const existingIds = new Set(remoteItems.map((item) => item.id));
+    return localItems.filter((item) => !existingIds.has(item.id));
   };
+
+  const patch: Partial<SimprestasiDatabase> = {
+    students: diff(legacy.students, serverDb.students),
+    lecturers: diff(legacy.lecturers, serverDb.lecturers),
+    competitions: diff(legacy.competitions, serverDb.competitions),
+    delegations: diff(legacy.delegations, serverDb.delegations),
+    achievements: diff(legacy.achievements, serverDb.achievements),
+    recognitions: diff(legacy.recognitions, serverDb.recognitions),
+  };
+
+  const totalCount =
+    (patch.students?.length ?? 0) +
+    (patch.lecturers?.length ?? 0) +
+    (patch.competitions?.length ?? 0) +
+    (patch.delegations?.length ?? 0) +
+    (patch.achievements?.length ?? 0) +
+    (patch.recognitions?.length ?? 0);
+
+  return totalCount > 0 ? patch : null;
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [db, setDb] = useState<SimprestasiDatabase>(() => loadInitialDatabase());
-  const [session, setSession] = useState<SessionState>(() => loadInitialSession());
-  const [portfolioStudentId, setPortfolioStudentId] = useState<string | null>(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith('#/portfolio/')) {
-      const uname = decodeURIComponent(hash.replace('#/portfolio/', '').trim());
-      const initial = loadInitialDatabase();
-      const found = initial.students.find((s) => s.username === uname || s.id === uname);
-      return found?.id ?? null;
-    }
-    return null;
+  const [db, setDb] = useState<SimprestasiDatabase>(SEED_DATABASE);
+  const [session, setSession] = useState<SessionState>({
+    role: 'guest',
+    studentId: SEED_DATABASE.students[0].id,
+    lecturerId: 'lec-13',
   });
+  const [portfolioStudentId, setPortfolioStudentId] = useState<string | null>(null);
   const [selectedAchievementId, setSelectedAchievementId] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [prefilledCompetitionId, setPrefilledCompetitionId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
-    } catch {
-      // Ignore quota errors on large demo file previews
-    }
-  }, [db]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    } catch {
-      // Ignore storage error
-    }
-  }, [session]);
-
-  const currentStudent = useMemo(
-    () => db.students.find((s) => s.id === session.studentId) ?? db.students[0],
-    [db.students, session.studentId]
-  );
-
-  const currentLecturer = useMemo(
-    () =>
-      session.lecturerId === 'all'
-        ? null
-        : db.lecturers.find((l) => l.id === session.lecturerId) ?? null,
-    [db.lecturers, session.lecturerId]
-  );
 
   const pushToast = (
     title: string,
@@ -250,17 +184,104 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const setRole = (role: Role) => {
-    setSession((prev) => ({ ...prev, role }));
+  const runApiMutation = (task: () => Promise<void>, fallbackTitle: string) => {
+    void task().catch((err: unknown) => {
+      const msg = err instanceof Error ? err.message : 'Gagal terhubung ke server MySQL.';
+      pushToast(fallbackTitle, msg, 'error');
+    });
   };
 
-  const setCurrentStudentId = (studentId: string) => {
-    setSession((prev) => ({ ...prev, studentId }));
+  // Hydrate database & session from Laravel MySQL API on mount (+ one-time legacy import if present)
+  useEffect(() => {
+    let active = true;
+
+    const resolvePortfolioHash = (students: StudentAccount[]) => {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#/portfolio/')) return;
+      const uname = decodeURIComponent(hash.replace('#/portfolio/', '').trim());
+      const found = students.find((s) => s.username === uname || s.id === uname);
+      if (found) setPortfolioStudentId(found.id);
+    };
+
+    const hydrate = async () => {
+      try {
+        const res = await apiRequest<{ db: SimprestasiDatabase; session: SessionState }>(
+          '/api/bootstrap'
+        );
+        if (!active) return;
+
+        let activeDb = res.db;
+        const alreadySynced = localStorage.getItem(LEGACY_SYNCED_FLAG) === '1';
+        const rawLegacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+
+        if (!alreadySynced && rawLegacy) {
+          try {
+            const parsed = JSON.parse(rawLegacy) as SimprestasiDatabase;
+            const patch = extractNewLegacyRecords(parsed, res.db);
+            if (patch) {
+              const syncRes = await apiRequest<{ db: SimprestasiDatabase }>('/api/sync-local', {
+                method: 'POST',
+                body: patch,
+              });
+              if (active) {
+                activeDb = syncRes.db;
+                pushToast(
+                  'Data Lokal Tersinkron ke MySQL',
+                  'Data uji yang pernah kamu buat otomatis disimpan ke database Laragon.',
+                  'info'
+                );
+              }
+            }
+            localStorage.setItem(LEGACY_SYNCED_FLAG, '1');
+          } catch {
+            // Ignore malformed localStorage cache
+          }
+        } else if (!alreadySynced) {
+          localStorage.setItem(LEGACY_SYNCED_FLAG, '1');
+        }
+
+        if (!active) return;
+        setDb(activeDb);
+        setSession(res.session);
+        resolvePortfolioHash(activeDb.students);
+      } catch (err) {
+        if (!active) return;
+        const msg =
+          err instanceof Error ? err.message : 'Pastikan MySQL Laragon & server Laravel aktif.';
+        pushToast('Gagal memuat database Laragon', msg, 'error');
+      }
+    };
+
+    void hydrate();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const currentStudent = useMemo(
+    () => db.students.find((s) => s.id === session.studentId) ?? db.students[0],
+    [db.students, session.studentId]
+  );
+
+  const currentLecturer = useMemo(
+    () =>
+      session.lecturerId === 'all'
+        ? null
+        : db.lecturers.find((l) => l.id === session.lecturerId) ?? null,
+    [db.lecturers, session.lecturerId]
+  );
+
+  const persistSessionPatch = (patch: Partial<SessionState>) => {
+    setSession((prev) => ({ ...prev, ...patch }));
+    runApiMutation(async () => {
+      await apiRequest('/api/auth/session', { method: 'POST', body: patch });
+    }, 'Gagal menyimpan sesi');
   };
 
-  const setCurrentLecturerId = (lecturerId: string) => {
-    setSession((prev) => ({ ...prev, lecturerId }));
-  };
+  const setRole = (role: Role) => persistSessionPatch({ role });
+  const setCurrentStudentId = (studentId: string) => persistSessionPatch({ studentId });
+  const setCurrentLecturerId = (lecturerId: string) => persistSessionPatch({ lecturerId });
 
   const openPortfolio = (studentId: string) => {
     setPortfolioStudentId(studentId);
@@ -283,47 +304,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const closeAuthModal = () => setAuthModalOpen(false);
 
   const loginWithCredentials = (identifier: string, password: string, targetRole: Role): boolean => {
-    const cleanId = identifier.trim().toLowerCase();
-    if (targetRole === 'mahasiswa') {
-      const found = db.students.find(
-        (s) =>
-          (s.username.toLowerCase() === cleanId ||
-            s.nim.toLowerCase() === cleanId ||
-            s.email.toLowerCase() === cleanId) &&
-          s.password === password
-      );
-      if (!found) {
-        pushToast('Login gagal', 'Username/NIM atau kata sandi mahasiswa tidak cocok.', 'error');
-        return false;
+    if (targetRole === 'guest') return false;
+
+    runApiMutation(async () => {
+      const res = await apiRequest<{
+        session: SessionState;
+        student?: StudentAccount;
+        lecturer?: Lecturer;
+      }>('/api/auth/login', {
+        method: 'POST',
+        body: { identifier, password, targetRole },
+      });
+
+      setSession(res.session);
+      setAuthModalOpen(false);
+
+      if (targetRole === 'mahasiswa' && res.student) {
+        pushToast(
+          `Selamat datang, ${res.student.name}`,
+          `Masuk sebagai Mahasiswa (@${res.student.username})`
+        );
+      } else if (targetRole === 'dosen') {
+        pushToast(
+          'Login Dosen Berhasil',
+          res.lecturer ? res.lecturer.name : 'Masuk ke Dashboard Bimbingan'
+        );
+      } else if (targetRole === 'admin') {
+        pushToast('Login Admin Prodi Berhasil', 'Akses penuh manajemen SIMPRESTASI PILKOM aktif.');
       }
-      setSession((prev) => ({ ...prev, role: 'mahasiswa', studentId: found.id }));
-      setAuthModalOpen(false);
-      pushToast(`Selamat datang, ${found.name}`, `Masuk sebagai Mahasiswa (@${found.username})`);
-      return true;
-    }
+    }, 'Login gagal');
 
-    if (targetRole === 'dosen') {
-      const found = db.lecturers.find(
-        (l) =>
-          l.email.toLowerCase() === cleanId ||
-          l.nip.toLowerCase() === cleanId ||
-          l.name.toLowerCase().includes(cleanId)
-      );
-      const selectedId = found?.id ?? db.lecturers[0].id;
-      setSession((prev) => ({ ...prev, role: 'dosen', lecturerId: selectedId }));
-      setAuthModalOpen(false);
-      pushToast('Login Dosen Berhasil', found ? found.name : 'Masuk ke Dashboard Bimbingan');
-      return true;
-    }
-
-    if (targetRole === 'admin') {
-      setSession((prev) => ({ ...prev, role: 'admin' }));
-      setAuthModalOpen(false);
-      pushToast('Login Admin Prodi Berhasil', 'Akses penuh manajemen SIMPRESTASI PILKOM aktif.');
-      return true;
-    }
-
-    return false;
+    return true;
   };
 
   const registerStudent = (payload: Omit<StudentAccount, 'id' | 'avatarGradient'>): boolean => {
@@ -341,53 +352,87 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
       return false;
     }
-    const newStudent: StudentAccount = {
-      ...payload,
-      id: `stu-${Date.now()}`,
-      avatarGradient: GRADIENTS[db.students.length % GRADIENTS.length],
-    };
-    setDb((prev) => ({ ...prev, students: [...prev.students, newStudent] }));
-    setSession((prev) => ({ ...prev, role: 'mahasiswa', studentId: newStudent.id }));
-    setAuthModalOpen(false);
-    pushToast('Akun Mahasiswa PILKOM Dibuat', `Profil @${newStudent.username} siap digunakan.`);
+
+    runApiMutation(async () => {
+      const res = await apiRequest<{ student: StudentAccount; session: SessionState }>(
+        '/api/auth/register',
+        {
+          method: 'POST',
+          body: payload,
+        }
+      );
+      setDb((prev) => ({ ...prev, students: [...prev.students, res.student] }));
+      setSession(res.session);
+      setAuthModalOpen(false);
+      pushToast('Akun Mahasiswa PILKOM Dibuat', `Profil @${res.student.username} siap digunakan.`);
+    }, 'Gagal membuat akun mahasiswa');
+
     return true;
   };
 
   const logout = () => {
     setSession((prev) => ({ ...prev, role: 'guest' }));
-    pushToast('Berhasil keluar', 'Kembali ke tampilan Guest / Publik.', 'info');
+    runApiMutation(async () => {
+      const res = await apiRequest<{ session: SessionState }>('/api/auth/logout', {
+        method: 'POST',
+      });
+      setSession(res.session);
+      pushToast('Berhasil keluar', 'Kembali ke tampilan Guest / Publik.', 'info');
+    }, 'Gagal keluar dari sesi');
   };
 
   const resetDemoData = () => {
-    setDb(SEED_DATABASE);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_DATABASE));
-    localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
-    pushToast('Data Demo Direset', 'Seluruh data kembali ke kondisi awal PILKOM.', 'info');
+    runApiMutation(async () => {
+      const res = await apiRequest<{ db: SimprestasiDatabase; session: SessionState }>(
+        '/api/demo/reset',
+        { method: 'POST' }
+      );
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      localStorage.setItem(LEGACY_SYNCED_FLAG, '1');
+      setDb(res.db);
+      setSession(res.session);
+      pushToast('Data Demo Direset', 'Seluruh tabel MySQL dikembalikan ke kondisi awal PILKOM.', 'info');
+    }, 'Gagal mereset database demo');
   };
 
   // --- DELEGATIONS ---
   const addDelegation: AppContextValue['addDelegation'] = (payload) => {
     const now = new Date().toISOString();
-    const created: Delegation = {
+    const fallback: Delegation = {
       ...payload,
       id: `del-${Date.now()}`,
       status: 'Menunggu Validasi',
       createdAt: now,
       updatedAt: now,
     };
-    setDb((prev) => ({ ...prev, delegations: [created, ...prev.delegations] }));
-    pushToast('Delegasi Lomba Didaftarkan', `${created.competitionTitle} menunggu validasi pembimbing.`);
-    return created;
+
+    runApiMutation(async () => {
+      const res = await apiRequest<{ delegation: Delegation }>('/api/delegations', {
+        method: 'POST',
+        body: payload,
+      });
+      setDb((prev) => ({ ...prev, delegations: [res.delegation, ...prev.delegations] }));
+      pushToast(
+        'Delegasi Lomba Didaftarkan',
+        `${res.delegation.competitionTitle} menunggu validasi pembimbing.`
+      );
+    }, 'Gagal mendaftarkan delegasi');
+
+    return fallback;
   };
 
   const updateDelegation = (id: string, patch: Partial<Delegation>) => {
-    setDb((prev) => ({
-      ...prev,
-      delegations: prev.delegations.map((d) =>
-        d.id === id ? { ...d, ...patch, updatedAt: new Date().toISOString() } : d
-      ),
-    }));
-    pushToast('Delegasi Diperbarui', 'Perubahan pendaftaran delegasi telah disimpan.');
+    runApiMutation(async () => {
+      const res = await apiRequest<{ delegation: Delegation }>(
+        `/api/delegations/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: patch }
+      );
+      setDb((prev) => ({
+        ...prev,
+        delegations: prev.delegations.map((d) => (d.id === id ? res.delegation : d)),
+      }));
+      pushToast('Delegasi Diperbarui', 'Perubahan pendaftaran delegasi telah disimpan di MySQL.');
+    }, 'Gagal memperbarui delegasi');
   };
 
   const deleteDelegation = (id: string) => {
@@ -395,7 +440,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       delegations: prev.delegations.filter((d) => d.id !== id),
     }));
-    pushToast('Delegasi Dihapus', 'Data pendaftaran delegasi telah dihapus.', 'info');
+    runApiMutation(async () => {
+      await apiRequest(`/api/delegations/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      pushToast('Delegasi Dihapus', 'Data pendaftaran delegasi telah dihapus dari database.', 'info');
+    }, 'Gagal menghapus delegasi');
   };
 
   const verifyDelegation: AppContextValue['verifyDelegation'] = (
@@ -404,25 +452,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     verifiedBy,
     revisionNote
   ) => {
-    setDb((prev) => ({
-      ...prev,
-      delegations: prev.delegations.map((d) =>
-        d.id === id
-          ? {
-              ...d,
-              status,
-              verifiedBy,
-              revisionNote: status === 'Ditolak' ? revisionNote : undefined,
-              updatedAt: new Date().toISOString(),
-            }
-          : d
-      ),
-    }));
-    pushToast(
-      status === 'Terverifikasi' ? 'Delegasi Diverifikasi' : 'Delegasi Ditolak / Perlu Revisi',
-      revisionNote || `Status diperbarui oleh ${verifiedBy}.`,
-      status === 'Terverifikasi' ? 'success' : 'warning'
-    );
+    runApiMutation(async () => {
+      const res = await apiRequest<{ delegation: Delegation }>(
+        `/api/delegations/${encodeURIComponent(id)}/verify`,
+        {
+          method: 'POST',
+          body: { status, verifiedBy, revisionNote },
+        }
+      );
+      setDb((prev) => ({
+        ...prev,
+        delegations: prev.delegations.map((d) => (d.id === id ? res.delegation : d)),
+      }));
+      pushToast(
+        status === 'Terverifikasi' ? 'Delegasi Diverifikasi' : 'Delegasi Ditolak / Perlu Revisi',
+        revisionNote || `Status diperbarui oleh ${verifiedBy}.`,
+        status === 'Terverifikasi' ? 'success' : 'warning'
+      );
+    }, 'Gagal memverifikasi delegasi');
   };
 
   const respondDelegationTag: AppContextValue['respondDelegationTag'] = (
@@ -430,49 +477,64 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     studentId,
     decision
   ) => {
-    setDb((prev) => ({
-      ...prev,
-      delegations: prev.delegations.map((d) => {
-        if (d.id !== delegationId) return d;
-        return {
-          ...d,
-          pilkomMembers: d.pilkomMembers.map((m) =>
-            m.studentId === studentId
-              ? { ...m, confirmationStatus: decision, confirmedAt: new Date().toISOString() }
-              : m
-          ),
-          updatedAt: new Date().toISOString(),
-        };
-      }),
-    }));
-    pushToast(
-      decision === 'Dikonfirmasi' ? 'Keikutsertaan Dikonfirmasi' : 'Tag Tim Ditolak',
-      decision === 'Dikonfirmasi'
-        ? 'Kamu resmi tergabung di delegasi tim ini.'
-        : 'Tag anggota pada delegasi ini ditandai ditolak.',
-      decision === 'Dikonfirmasi' ? 'success' : 'info'
-    );
+    runApiMutation(async () => {
+      const res = await apiRequest<{ delegation: Delegation }>(
+        `/api/delegations/${encodeURIComponent(delegationId)}/confirm`,
+        {
+          method: 'POST',
+          body: { studentId, decision },
+        }
+      );
+      setDb((prev) => ({
+        ...prev,
+        delegations: prev.delegations.map((d) => (d.id === delegationId ? res.delegation : d)),
+      }));
+      pushToast(
+        decision === 'Dikonfirmasi' ? 'Keikutsertaan Dikonfirmasi' : 'Tag Tim Ditolak',
+        decision === 'Dikonfirmasi'
+          ? 'Kamu resmi tergabung di delegasi tim ini.'
+          : 'Tag anggota pada delegasi ini ditandai ditolak.',
+        decision === 'Dikonfirmasi' ? 'success' : 'info'
+      );
+    }, 'Gagal memproses konfirmasi tag');
   };
 
   // --- ACHIEVEMENTS ---
   const addAchievement: AppContextValue['addAchievement'] = (payload) => {
-    const created: Achievement = {
+    const fallback: Achievement = {
       ...payload,
       id: `ach-${Date.now()}`,
       status: 'Menunggu Validasi',
       createdAt: new Date().toISOString(),
     };
-    setDb((prev) => ({ ...prev, achievements: [created, ...prev.achievements] }));
-    pushToast('Capaian Prestasi Dilaporkan', `${created.rank} — ${created.competitionTitle}`);
-    return created;
+
+    runApiMutation(async () => {
+      const res = await apiRequest<{ achievement: Achievement }>('/api/achievements', {
+        method: 'POST',
+        body: payload,
+      });
+      setDb((prev) => ({ ...prev, achievements: [res.achievement, ...prev.achievements] }));
+      pushToast(
+        'Capaian Prestasi Dilaporkan',
+        `${res.achievement.rank} — ${res.achievement.competitionTitle}`
+      );
+    }, 'Gagal menyimpan laporan prestasi');
+
+    return fallback;
   };
 
   const updateAchievement = (id: string, patch: Partial<Achievement>) => {
-    setDb((prev) => ({
-      ...prev,
-      achievements: prev.achievements.map((a) => (a.id === id ? { ...a, ...patch } : a)),
-    }));
-    pushToast('Laporan Prestasi Diperbarui');
+    runApiMutation(async () => {
+      const res = await apiRequest<{ achievement: Achievement }>(
+        `/api/achievements/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: patch }
+      );
+      setDb((prev) => ({
+        ...prev,
+        achievements: prev.achievements.map((a) => (a.id === id ? res.achievement : a)),
+      }));
+      pushToast('Laporan Prestasi Diperbarui');
+    }, 'Gagal memperbarui prestasi');
   };
 
   const deleteAchievement = (id: string) => {
@@ -481,7 +543,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       achievements: prev.achievements.filter((a) => a.id !== id),
       recognitions: prev.recognitions.filter((r) => r.achievementId !== id),
     }));
-    pushToast('Prestasi Dihapus', 'Laporan prestasi dihapus dari daftar & Hall of Fame.', 'info');
+    runApiMutation(async () => {
+      await apiRequest(`/api/achievements/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      pushToast('Prestasi Dihapus', 'Laporan prestasi dihapus dari daftar & Hall of Fame.', 'info');
+    }, 'Gagal menghapus prestasi');
   };
 
   const verifyAchievement: AppContextValue['verifyAchievement'] = (
@@ -490,26 +555,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     verifiedBy,
     revisionNote
   ) => {
-    setDb((prev) => ({
-      ...prev,
-      achievements: prev.achievements.map((a) =>
-        a.id === id
-          ? {
-              ...a,
-              status,
-              verifiedBy,
-              revisionNote: status === 'Ditolak' ? revisionNote : undefined,
-            }
-          : a
-      ),
-    }));
-    pushToast(
-      status === 'Terverifikasi' ? 'Prestasi Terverifikasi!' : 'Prestasi Ditolak / Revisi',
-      status === 'Terverifikasi'
-        ? 'Prestasi kini tampil di Etalase Hall of Fame & Portofolio Mahasiswa.'
-        : revisionNote,
-      status === 'Terverifikasi' ? 'success' : 'warning'
-    );
+    runApiMutation(async () => {
+      const res = await apiRequest<{ achievement: Achievement }>(
+        `/api/achievements/${encodeURIComponent(id)}/verify`,
+        {
+          method: 'POST',
+          body: { status, verifiedBy, revisionNote },
+        }
+      );
+      setDb((prev) => ({
+        ...prev,
+        achievements: prev.achievements.map((a) => (a.id === id ? res.achievement : a)),
+      }));
+      pushToast(
+        status === 'Terverifikasi' ? 'Prestasi Terverifikasi!' : 'Prestasi Ditolak / Revisi',
+        status === 'Terverifikasi'
+          ? 'Prestasi kini tampil di Etalase Hall of Fame & Portofolio Mahasiswa.'
+          : revisionNote,
+        status === 'Terverifikasi' ? 'success' : 'warning'
+      );
+    }, 'Gagal memverifikasi prestasi');
   };
 
   const respondAchievementTag: AppContextValue['respondAchievementTag'] = (
@@ -517,52 +582,63 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     studentId,
     decision
   ) => {
-    setDb((prev) => ({
-      ...prev,
-      achievements: prev.achievements.map((a) => {
-        if (a.id !== achievementId) return a;
-        return {
-          ...a,
-          pilkomMembers: a.pilkomMembers.map((m) =>
-            m.studentId === studentId
-              ? { ...m, confirmationStatus: decision, confirmedAt: new Date().toISOString() }
-              : m
-          ),
-        };
-      }),
-    }));
-    pushToast(
-      decision === 'Dikonfirmasi' ? 'Prestasi Tim Dikonfirmasi!' : 'Tag Prestasi Ditolak',
-      decision === 'Dikonfirmasi'
-        ? 'Prestasi ini kini terhubung langsung ke portofolio publikmu (jika sudah terverifikasi).'
-        : 'Tag anggota tim telah ditolak.',
-      decision === 'Dikonfirmasi' ? 'success' : 'info'
-    );
+    runApiMutation(async () => {
+      const res = await apiRequest<{ achievement: Achievement }>(
+        `/api/achievements/${encodeURIComponent(achievementId)}/confirm`,
+        {
+          method: 'POST',
+          body: { studentId, decision },
+        }
+      );
+      setDb((prev) => ({
+        ...prev,
+        achievements: prev.achievements.map((a) => (a.id === achievementId ? res.achievement : a)),
+      }));
+      pushToast(
+        decision === 'Dikonfirmasi' ? 'Prestasi Tim Dikonfirmasi!' : 'Tag Prestasi Ditolak',
+        decision === 'Dikonfirmasi'
+          ? 'Prestasi ini kini terhubung langsung ke portofolio publikmu (jika sudah terverifikasi).'
+          : 'Tag anggota tim telah ditolak.',
+        decision === 'Dikonfirmasi' ? 'success' : 'info'
+      );
+    }, 'Gagal merespons tag prestasi');
   };
 
   // --- SKS RECOGNITIONS ---
   const addRecognition: AppContextValue['addRecognition'] = (payload) => {
     const now = new Date().toISOString();
-    const created: SksRecognition = {
+    const fallback: SksRecognition = {
       ...payload,
       id: `rec-${Date.now()}`,
       status: 'Menunggu Rekomendasi Dosbim',
       createdAt: now,
       updatedAt: now,
     };
-    setDb((prev) => ({ ...prev, recognitions: [created, ...prev.recognitions] }));
-    pushToast('Pengajuan Konversi SKS Terkirim', `Menunggu rekomendasi dosen pembimbing.`);
-    return created;
+
+    runApiMutation(async () => {
+      const res = await apiRequest<{ recognition: SksRecognition }>('/api/recognitions', {
+        method: 'POST',
+        body: payload,
+      });
+      setDb((prev) => ({ ...prev, recognitions: [res.recognition, ...prev.recognitions] }));
+      pushToast('Pengajuan Konversi SKS Terkirim', 'Menunggu rekomendasi dosen pembimbing.');
+    }, 'Gagal mengajukan konversi SKS');
+
+    return fallback;
   };
 
   const updateRecognition = (id: string, patch: Partial<SksRecognition>) => {
-    setDb((prev) => ({
-      ...prev,
-      recognitions: prev.recognitions.map((r) =>
-        r.id === id ? { ...r, ...patch, updatedAt: new Date().toISOString() } : r
-      ),
-    }));
-    pushToast('Pengajuan SKS Diperbarui');
+    runApiMutation(async () => {
+      const res = await apiRequest<{ recognition: SksRecognition }>(
+        `/api/recognitions/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: patch }
+      );
+      setDb((prev) => ({
+        ...prev,
+        recognitions: prev.recognitions.map((r) => (r.id === id ? res.recognition : r)),
+      }));
+      pushToast('Pengajuan SKS Diperbarui');
+    }, 'Gagal memperbarui pengajuan SKS');
   };
 
   const deleteRecognition = (id: string) => {
@@ -570,64 +646,78 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       recognitions: prev.recognitions.filter((r) => r.id !== id),
     }));
-    pushToast('Pengajuan SKS Dibatalkan', undefined, 'info');
+    runApiMutation(async () => {
+      await apiRequest(`/api/recognitions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      pushToast('Pengajuan SKS Dibatalkan', undefined, 'info');
+    }, 'Gagal membatalkan pengajuan SKS');
   };
 
   const reviewRecognitionAdvisor = (id: string, approved: boolean, advisorNote: string) => {
-    setDb((prev) => ({
-      ...prev,
-      recognitions: prev.recognitions.map((r) =>
-        r.id === id
-          ? {
-              ...r,
-              status: approved ? 'Menunggu Persetujuan Admin Prodi' : 'Ditolak',
-              advisorNote,
-              updatedAt: new Date().toISOString(),
-            }
-          : r
-      ),
-    }));
-    pushToast(
-      approved ? 'Rekomendasi Dosbim Diberikan' : 'Pengajuan SKS Ditolak Dosbim',
-      approved ? 'Diteruskan ke Admin Prodi untuk persetujuan final.' : advisorNote,
-      approved ? 'success' : 'warning'
-    );
+    runApiMutation(async () => {
+      const res = await apiRequest<{ recognition: SksRecognition }>(
+        `/api/recognitions/${encodeURIComponent(id)}/review-advisor`,
+        {
+          method: 'POST',
+          body: { approved, advisorNote },
+        }
+      );
+      setDb((prev) => ({
+        ...prev,
+        recognitions: prev.recognitions.map((r) => (r.id === id ? res.recognition : r)),
+      }));
+      pushToast(
+        approved ? 'Rekomendasi Dosbim Diberikan' : 'Pengajuan SKS Ditolak Dosbim',
+        approved ? 'Diteruskan ke Admin Prodi untuk persetujuan final.' : advisorNote,
+        approved ? 'success' : 'warning'
+      );
+    }, 'Gagal menyimpan rekomendasi SKS');
   };
 
   const reviewRecognitionAdmin = (id: string, approved: boolean, adminNote: string) => {
-    setDb((prev) => ({
-      ...prev,
-      recognitions: prev.recognitions.map((r) =>
-        r.id === id
-          ? {
-              ...r,
-              status: approved ? 'Disetujui' : 'Ditolak',
-              adminNote,
-              updatedAt: new Date().toISOString(),
-            }
-          : r
-      ),
-    }));
-    pushToast(
-      approved ? 'Konversi SKS Disetujui Prodi!' : 'Pengajuan SKS Ditolak Admin',
-      adminNote,
-      approved ? 'success' : 'warning'
-    );
+    runApiMutation(async () => {
+      const res = await apiRequest<{ recognition: SksRecognition }>(
+        `/api/recognitions/${encodeURIComponent(id)}/review-admin`,
+        {
+          method: 'POST',
+          body: { approved, adminNote },
+        }
+      );
+      setDb((prev) => ({
+        ...prev,
+        recognitions: prev.recognitions.map((r) => (r.id === id ? res.recognition : r)),
+      }));
+      pushToast(
+        approved ? 'Konversi SKS Disetujui Prodi!' : 'Pengajuan SKS Ditolak Admin',
+        adminNote,
+        approved ? 'success' : 'warning'
+      );
+    }, 'Gagal menyimpan persetujuan SKS');
   };
 
   // --- COMPETITIONS ---
   const addCompetition = (payload: Omit<CompetitionInfo, 'id'>) => {
-    const created: CompetitionInfo = { ...payload, id: `comp-${Date.now()}` };
-    setDb((prev) => ({ ...prev, competitions: [created, ...prev.competitions] }));
-    pushToast('Info Lomba Ditambahkan', created.title);
+    runApiMutation(async () => {
+      const res = await apiRequest<{ competition: CompetitionInfo }>('/api/competitions', {
+        method: 'POST',
+        body: payload,
+      });
+      setDb((prev) => ({ ...prev, competitions: [res.competition, ...prev.competitions] }));
+      pushToast('Info Lomba Ditambahkan', res.competition.title);
+    }, 'Gagal menambahkan info lomba');
   };
 
   const updateCompetition = (id: string, patch: Partial<CompetitionInfo>) => {
-    setDb((prev) => ({
-      ...prev,
-      competitions: prev.competitions.map((c) => (c.id === id ? { ...c, ...patch } : c)),
-    }));
-    pushToast('Info Lomba Diperbarui');
+    runApiMutation(async () => {
+      const res = await apiRequest<{ competition: CompetitionInfo }>(
+        `/api/competitions/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: patch }
+      );
+      setDb((prev) => ({
+        ...prev,
+        competitions: prev.competitions.map((c) => (c.id === id ? res.competition : c)),
+      }));
+      pushToast('Info Lomba Diperbarui');
+    }, 'Gagal memperbarui info lomba');
   };
 
   const deleteCompetition = (id: string) => {
@@ -635,7 +725,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       competitions: prev.competitions.filter((c) => c.id !== id),
     }));
-    pushToast('Info Lomba Dihapus', undefined, 'info');
+    runApiMutation(async () => {
+      await apiRequest(`/api/competitions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      pushToast('Info Lomba Dihapus', undefined, 'info');
+    }, 'Gagal menghapus info lomba');
   };
 
   // --- MASTER ACCOUNTS ---
@@ -647,28 +740,52 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       pushToast('Duplikasi Akun', 'Username atau NIM sudah terdaftar.', 'warning');
       return false;
     }
-    const created: StudentAccount = {
-      ...payload,
-      id: `stu-${Date.now()}`,
-      avatarGradient: GRADIENTS[db.students.length % GRADIENTS.length],
-    };
-    setDb((prev) => ({ ...prev, students: [...prev.students, created] }));
-    pushToast('Akun Mahasiswa Ditambahkan', `${created.name} (@${created.username})`);
+
+    runApiMutation(async () => {
+      const res = await apiRequest<{ student: StudentAccount }>('/api/students', {
+        method: 'POST',
+        body: payload,
+      });
+      setDb((prev) => ({ ...prev, students: [...prev.students, res.student] }));
+      pushToast('Akun Mahasiswa Ditambahkan', `${res.student.name} (@${res.student.username})`);
+    }, 'Gagal menambahkan akun mahasiswa');
+
     return true;
   };
 
   const updateStudentProfile = (studentId: string, patch: Partial<StudentAccount>) => {
-    setDb((prev) => ({
-      ...prev,
-      students: prev.students.map((s) => (s.id === studentId ? { ...s, ...patch } : s)),
-    }));
-    pushToast('Profil Akun Diperbarui', 'Foto & informasi mahasiswa berhasil disimpan.');
+    const serializedPatch = {
+      ...patch,
+      ...(Object.prototype.hasOwnProperty.call(patch, 'photoUrl')
+        ? { photoUrl: patch.photoUrl ?? null }
+        : {}),
+    };
+
+    runApiMutation(async () => {
+      const res = await apiRequest<{ student: StudentAccount }>(
+        `/api/students/${encodeURIComponent(studentId)}/profile`,
+        {
+          method: 'PATCH',
+          body: serializedPatch,
+        }
+      );
+      setDb((prev) => ({
+        ...prev,
+        students: prev.students.map((s) => (s.id === studentId ? res.student : s)),
+      }));
+      pushToast('Profil Akun Diperbarui', 'Foto & informasi mahasiswa berhasil disimpan di MySQL.');
+    }, 'Gagal memperbarui profil mahasiswa');
   };
 
   const addLecturer = (payload: Omit<Lecturer, 'id'>) => {
-    const created: Lecturer = { ...payload, id: `lec-${Date.now()}` };
-    setDb((prev) => ({ ...prev, lecturers: [...prev.lecturers, created] }));
-    pushToast('Dosen PILKOM Ditambahkan', created.name);
+    runApiMutation(async () => {
+      const res = await apiRequest<{ lecturer: Lecturer }>('/api/lecturers', {
+        method: 'POST',
+        body: payload,
+      });
+      setDb((prev) => ({ ...prev, lecturers: [...prev.lecturers, res.lecturer] }));
+      pushToast('Dosen PILKOM Ditambahkan', res.lecturer.name);
+    }, 'Gagal menambahkan dosen PILKOM');
   };
 
   const deleteLecturer = (id: string) => {
@@ -676,7 +793,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       lecturers: prev.lecturers.filter((l) => l.id !== id),
     }));
-    pushToast('Data Dosen Dihapus', undefined, 'info');
+    runApiMutation(async () => {
+      await apiRequest(`/api/lecturers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      pushToast('Data Dosen Dihapus', undefined, 'info');
+    }, 'Gagal menghapus data dosen');
   };
 
   return (

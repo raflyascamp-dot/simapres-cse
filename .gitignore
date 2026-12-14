@@ -1,5 +1,13 @@
-# Dependencies
-node_modules/
+# Dependencies & Composer
+/vendor/
+/node_modules/
+
+# Laravel generated / runtime artifacts
+/public/build/
+/public/hot
+/public/storage
+/storage/*.key
+/.phpunit.cache
 
 # Production build & Vite cache
 dist/
@@ -14,9 +22,13 @@ dist-ssr/
 .env.*
 !.env.example
 
-# Logs & OS files
+# IDE, Logs & OS files
+/.fleet
+/.idea
+/.vscode
 *.log
 npm-debug.log*
+yarn-error.log
 .DS_Store
 Thumbs.db
 
