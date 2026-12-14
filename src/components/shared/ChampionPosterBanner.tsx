@@ -51,10 +51,12 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
     <div
       className={`relative aspect-[1024/577] w-full overflow-hidden bg-[#072B82] select-none ${className}`}
     >
-      {/* Subtle Deep Sapphire radial studio glow behind student portraits */}
-      <div
+      {/* Custom CSE Champions background template with toned-down mint intensity */}
+      <img
+        src="/cse-poster-bg.png"
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_62%,rgba(147,197,253,0.18),rgba(11,70,198,0.34)_45%,transparent_74%)]"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70 saturate-[0.78]"
       />
 
       {/* Top poster header strip (Rank & Level only) */}
@@ -75,8 +77,8 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
         />
       )}
 
-      {/* Composed Student Maroon-Almet Portraits resting cleanly on the lower card divider */}
-      <div className="pointer-events-none absolute inset-x-[6%] bottom-0 top-[18%] z-20 flex items-end justify-center">
+      {/* Composed Student Maroon-Almet Portraits centered cleanly inside softened teal frame */}
+      <div className="pointer-events-none absolute inset-x-[8%] bottom-0 top-[17%] z-20 flex items-end justify-center">
         <div
           className={`flex h-full items-end justify-center ${
             arrangedMembers.length === 1
@@ -114,10 +116,10 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
                   <img
                     src={entry.student.photoUrl}
                     alt={entry.student.name}
-                    className={`${memberHeightCls} w-auto max-w-none object-contain object-bottom drop-shadow-[0_12px_20px_rgba(15,23,42,0.16)]`}
+                    className={`${memberHeightCls} w-auto max-w-none object-contain object-bottom drop-shadow-[0_10px_18px_rgba(7,43,130,0.45)]`}
                   />
                 ) : (
-                  <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-white bg-[#881337] text-lg font-extrabold text-white shadow-md">
+                  <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-white/60 bg-[#881337] text-lg font-extrabold text-white shadow-lg">
                     {getInitials(entry.student.name)}
                   </div>
                 )}

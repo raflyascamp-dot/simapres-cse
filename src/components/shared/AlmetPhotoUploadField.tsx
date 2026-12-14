@@ -44,15 +44,17 @@ export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        {/* Live Preview on Deep Sapphire Backdrop */}
+        {/* Live Preview on Simplified CSE Poster Backdrop */}
         <div
           className={`relative aspect-[1024/577] shrink-0 overflow-hidden rounded-xl bg-[#072B82] shadow-md ${
             compact ? 'w-44' : 'w-52 sm:w-56'
           }`}
         >
-          <div
+          <img
+            src="/cse-poster-bg.png"
+            alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_62%,rgba(147,197,253,0.18),rgba(11,70,198,0.34)_45%,transparent_74%)]"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70 saturate-[0.78]"
           />
 
           <div
@@ -64,10 +66,10 @@ export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
               <img
                 src={photoUrl}
                 alt={`Preview ${studentName}`}
-                className="h-[92%] w-auto object-contain object-bottom drop-shadow-[0_10px_18px_rgba(3,15,48,0.55)]"
+                className="h-[92%] w-auto object-contain object-bottom drop-shadow-[0_10px_18px_rgba(7,43,130,0.45)]"
               />
             ) : (
-              <div className="flex flex-col items-center text-center text-blue-100">
+              <div className="flex flex-col items-center text-center text-white drop-shadow-sm">
                 <Camera size={22} weight="duotone" aria-hidden="true" />
                 <span className="mt-1 text-[10px] font-extrabold">Belum ada foto</span>
               </div>
@@ -84,7 +86,7 @@ export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
             <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
               Otomatis dipakai untuk merangkai <strong>Kartu Juara CSE Champions</strong> setelah
               prestasi terverifikasi. Wajib <strong>PNG transparan</strong> agar menyatu mulus
-              dengan latar biru poster kartu prestasi.
+              dengan template poster biru-teal.
             </p>
           </div>
 
