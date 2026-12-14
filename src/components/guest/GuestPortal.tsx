@@ -615,7 +615,7 @@ export const GuestPortal: React.FC = () => {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
                         {stu.photoUrl ? (
-                          <div className="flex h-12 w-12 shrink-0 items-end justify-center overflow-hidden rounded-xl bg-[#072B82]">
+                          <div className="flex h-12 w-12 shrink-0 items-end justify-center overflow-hidden rounded-xl bg-[#2DD4BF]">
                             <img
                               src={stu.photoUrl}
                               alt={stu.name}
@@ -623,7 +623,7 @@ export const GuestPortal: React.FC = () => {
                             />
                           </div>
                         ) : (
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#072B82] text-sm font-extrabold text-white">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#2DD4BF] text-sm font-extrabold text-[#072B82]">
                             {getInitials(stu.name)}
                           </div>
                         )}

@@ -42,7 +42,7 @@ export const StudentChip: React.FC<StudentChipProps> = ({
     >
       {student.photoUrl ? (
         <span
-          className={`flex shrink-0 items-end justify-center overflow-hidden rounded-lg bg-[#072B82] ${
+          className={`flex shrink-0 items-end justify-center overflow-hidden rounded-lg bg-[#2DD4BF] ${
             compact ? 'h-7 w-7' : 'h-8 w-8'
           }`}
         >
@@ -54,7 +54,7 @@ export const StudentChip: React.FC<StudentChipProps> = ({
         </span>
       ) : (
         <span
-          className={`flex shrink-0 items-center justify-center rounded-lg bg-[#072B82] font-bold text-white ${
+          className={`flex shrink-0 items-center justify-center rounded-lg bg-[#2DD4BF] font-bold text-[#072B82] ${
             compact ? 'h-6 w-6 text-[10px]' : 'h-7 w-7 text-xs'
           }`}
         >
