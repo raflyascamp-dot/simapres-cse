@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { GuestPortal } from './components/guest/GuestPortal';
+import { SiteFooter } from './components/layout/SiteFooter';
 import { TopNavBar } from './components/layout/TopNavBar';
 import { AchievementDetailModal } from './components/shared/AchievementDetailModal';
 import { AuthModal } from './components/shared/AuthModal';
@@ -53,14 +54,7 @@ const AppWorkspace: React.FC = () => {
         )}
       </div>
 
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-        <p className="font-bold text-slate-700">
-          SIMPRESTASI PILKOM (CSE Champions) — Program Studi Pendidikan Ilmu Komputer
-        </p>
-        <p className="mt-1">
-          Fakultas Pendidikan Matematika dan Ilmu Pengetahuan Alam • Universitas Pendidikan Indonesia
-        </p>
-      </footer>
+      <SiteFooter onNavigateGuestSection={handleNavigateGuestSection} />
 
       {/* Global Overlays */}
       <AchievementDetailModal />
