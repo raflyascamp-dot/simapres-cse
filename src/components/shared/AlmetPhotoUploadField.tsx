@@ -13,7 +13,6 @@ interface AlmetPhotoUploadFieldProps {
 export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
   photoUrl,
   studentName = 'Mahasiswa PILKOM',
-  angkatan = '2024',
   onChange,
   compact = false,
 }) => {
@@ -76,7 +75,7 @@ export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
           <span
             className={`absolute bottom-1.5 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap border border-[#38BDF8]/50 bg-[#072B82]/95 px-2 py-0.5 text-[9px] font-bold text-white ${TAG_SHAPE_SM}`}
           >
-            {studentName.split(' ')[0]} • CSE '{angkatan.slice(-2)}
+            {studentName.trim().split(/\s+/).slice(0, 2).join(' ') || 'Mahasiswa PILKOM'}
           </span>
         </div>
 

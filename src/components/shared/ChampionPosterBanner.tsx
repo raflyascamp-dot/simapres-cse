@@ -159,7 +159,7 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
             title={`Buka Portofolio ${entry.student.name}`}
             className={`border border-[#38BDF8]/50 bg-[#072B82]/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-md transition-transform hover:scale-105 hover:bg-[#0B46C6] ${TAG_SHAPE_SM}`}
           >
-            {shortName(entry.student.name)} • CSE '{entry.student.angkatan.slice(-2)}
+            {shortName(entry.student.name)}
           </button>
         ))}
       </div>

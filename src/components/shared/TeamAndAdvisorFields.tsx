@@ -112,7 +112,7 @@ export const TeamAndAdvisorFields: React.FC<TeamAndAdvisorFieldsProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {currentStudent.photoUrl ? (
-              <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-gradient-to-b from-[#0B46C6] to-[#2DD4BF] pt-0.5 shadow-2xs">
+              <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-[#072B82] pt-0.5 shadow-2xs">
                 <img
                   src={currentStudent.photoUrl}
                   alt={currentStudent.name}
@@ -120,9 +120,7 @@ export const TeamAndAdvisorFields: React.FC<TeamAndAdvisorFieldsProps> = ({
                 />
               </div>
             ) : (
-              <div
-                className={`flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br ${currentStudent.avatarGradient} text-sm font-bold text-white`}
-              >
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#072B82] text-sm font-bold text-white">
                 {getInitials(currentStudent.name)}
               </div>
             )}
@@ -244,7 +242,7 @@ export const TeamAndAdvisorFields: React.FC<TeamAndAdvisorFieldsProps> = ({
                     >
                       <span className="flex items-center gap-2">
                         {stu.photoUrl ? (
-                          <span className="h-7 w-7 shrink-0 overflow-hidden rounded-md bg-gradient-to-b from-[#0B46C6] to-[#2DD4BF] pt-0.5">
+                          <span className="h-7 w-7 shrink-0 overflow-hidden rounded-md bg-[#072B82] pt-0.5">
                             <img
                               src={stu.photoUrl}
                               alt={stu.name}
@@ -252,9 +250,7 @@ export const TeamAndAdvisorFields: React.FC<TeamAndAdvisorFieldsProps> = ({
                             />
                           </span>
                         ) : (
-                          <span
-                            className={`flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br ${stu.avatarGradient} text-[10px] font-bold text-white`}
-                          >
+                          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#072B82] text-[10px] font-bold text-white">
                             {getInitials(stu.name)}
                           </span>
                         )}
