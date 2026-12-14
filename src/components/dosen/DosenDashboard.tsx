@@ -119,9 +119,19 @@ export const DosenDashboard: React.FC = () => {
       roleLabel="Portal Dosen Pembimbing"
       userTitle={currentLecturer?.name ?? 'Semua Dosen Pembimbing PILKOM'}
       userSubtitle={
-        currentLecturer
-          ? `NIP ${currentLecturer.nip} • ${currentLecturer.expertise.join(', ')}`
-          : 'Mode peninjauan seluruh bimbingan dosen PILKOM'
+        currentLecturer ? (
+          <div className="mt-2.5 space-y-1 border-t border-white/15 pt-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-blue-200/80">NIP</span>
+              <span className="font-semibold text-white">{currentLecturer.nip}</span>
+            </div>
+            <p className="text-[11px] leading-relaxed text-blue-100/90">
+              {currentLecturer.expertise.join(', ')}
+            </p>
+          </div>
+        ) : (
+          'Mode peninjauan seluruh bimbingan dosen PILKOM'
+        )
       }
       navItems={navItems}
       activeTab={activeTab}

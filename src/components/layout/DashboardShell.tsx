@@ -11,7 +11,7 @@ export interface SidebarNavItem {
 interface DashboardShellProps {
   roleLabel: string;
   userTitle: string;
-  userSubtitle: string;
+  userSubtitle: React.ReactNode;
   navItems: SidebarNavItem[];
   activeTab: string;
   onTabChange: (tabId: string) => void;
@@ -43,7 +43,11 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                 {roleLabel}
               </span>
               <h2 className="mt-2 text-base font-extrabold leading-snug">{userTitle}</h2>
-              <p className="mt-0.5 text-xs text-blue-100">{userSubtitle}</p>
+              {typeof userSubtitle === 'string' ? (
+                <p className="mt-0.5 text-xs text-blue-100">{userSubtitle}</p>
+              ) : (
+                userSubtitle
+              )}
             </div>
 
             <nav aria-label={`Menu ${roleLabel}`} className="p-2.5">

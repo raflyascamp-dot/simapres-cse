@@ -674,7 +674,22 @@ export const MahasiswaDashboard: React.FC = () => {
     <DashboardShell
       roleLabel="Portal Mahasiswa PILKOM"
       userTitle={currentStudent.name}
-      userSubtitle={`@${currentStudent.username} • NIM ${currentStudent.nim} • Angkatan ${currentStudent.angkatan}`}
+      userSubtitle={
+        <div className="mt-2.5 space-y-1 border-t border-white/15 pt-2.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-blue-200/80">NIM</span>
+            <span className="font-semibold text-white">{currentStudent.nim}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-blue-200/80">Username</span>
+            <span className="font-semibold text-white">@{currentStudent.username}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-blue-200/80">Angkatan</span>
+            <span className="font-semibold text-white">{currentStudent.angkatan}</span>
+          </div>
+        </div>
+      }
       navItems={navItems}
       activeTab={activeTab}
       onTabChange={(t) => setActiveTab(t as MahasiswaTab)}

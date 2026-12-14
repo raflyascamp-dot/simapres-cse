@@ -246,7 +246,12 @@ export const AdminDashboard: React.FC = () => {
     <DashboardShell
       roleLabel="Admin Prodi PILKOM"
       userTitle="Operator & Koordinator Kemahasiswaan"
-      userSubtitle="Program Studi Pendidikan Ilmu Komputer • FPMIPA UPI"
+      userSubtitle={
+        <div className="mt-1.5 text-xs leading-relaxed text-blue-100">
+          <p>Program Studi Pendidikan Ilmu Komputer</p>
+          <p className="text-blue-200/90">FPMIPA UPI</p>
+        </div>
+      }
       navItems={navItems}
       activeTab={activeTab}
       onTabChange={(t) => setActiveTab(t as AdminTab)}
