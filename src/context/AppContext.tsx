@@ -481,7 +481,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       achievements: prev.achievements.filter((a) => a.id !== id),
       recognitions: prev.recognitions.filter((r) => r.achievementId !== id),
     }));
-    pushToast('Prestasi Dihapus', 'Laporan prestasi berhasil dihapus.', 'info');
+    pushToast('Prestasi Dihapus', 'Laporan prestasi dihapus dari daftar & Hall of Fame.', 'info');
   };
 
   const verifyAchievement: AppContextValue['verifyAchievement'] = (

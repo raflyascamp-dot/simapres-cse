@@ -136,6 +136,7 @@ export const MahasiswaDashboard: React.FC = () => {
   const [achPhotoPreview, setAchPhotoPreview] = useState<string | undefined>(undefined);
   const [achSummary, setAchSummary] = useState('');
   const [achLinkedDelId, setAchLinkedDelId] = useState<string | undefined>(undefined);
+  const [confirmDeleteAchId, setConfirmDeleteAchId] = useState<string | null>(null);
 
   // --- RECOGNITION FORM STATE ---
   const [showRecForm, setShowRecForm] = useState(false);
@@ -213,6 +214,7 @@ export const MahasiswaDashboard: React.FC = () => {
   };
 
   useEffect(() => {
+    setConfirmDeleteAchId(null);
     if (!showDelForm) resetDelegationForm();
     if (!showAchForm) resetAchievementForm();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1728,7 +1730,12 @@ export const MahasiswaDashboard: React.FC = () => {
           {/* Reported Achievements List */}
           <div className="space-y-3">
             {myAchievements.map((a) => {
-              const isOwner = a.submitterStudentId === currentStudent.id;
+              const hasDesignatedKetua = a.pilkomMembers.some((m) => m.roleInTeam === 'Ketua');
+              const isLeader = hasDesignatedKetua
+                ? a.pilkomMembers.some(
+                    (m) => m.studentId === currentStudent.id && m.roleInTeam === 'Ketua'
+                  )
+                : a.submitterStudentId === currentStudent.id;
               const eligibility = isEligibleForSksConversion(a);
               return (
                 <div
@@ -1778,7 +1785,7 @@ export const MahasiswaDashboard: React.FC = () => {
                           Ajukan SKS
                         </button>
                       )}
-                      {isOwner && a.status !== 'Terverifikasi' && (
+                      {isLeader && a.status !== 'Terverifikasi' && (
                         <>
                           <button
                             type="button"
@@ -1797,6 +1804,39 @@ export const MahasiswaDashboard: React.FC = () => {
                             Hapus
                           </button>
                         </>
+                      )}
+                      {isLeader && a.status === 'Terverifikasi' && (
+                        confirmDeleteAchId === a.id ? (
+                          <div className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs">
+                            <span className="font-semibold text-rose-900">Hapus dari Hall of Fame?</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                deleteAchievement(a.id);
+                                setConfirmDeleteAchId(null);
+                              }}
+                              className="rounded-lg bg-[#BE123C] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-rose-800"
+                            >
+                              Ya, Hapus
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteAchId(null)}
+                              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteAchId(a.id)}
+                            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                          >
+                            <Trash size={14} aria-hidden="true" />
+                            Hapus Hall of Fame
+                          </button>
+                        )
                       )}
                     </div>
                   </div>
