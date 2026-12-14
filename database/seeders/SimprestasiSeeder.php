@@ -40,27 +40,9 @@ class SimprestasiSeeder extends Seeder
         return 'data:image/svg+xml;utf8,' . rawurlencode($svg);
     }
 
-    /**
-     * Truncates and reseeds all application tables to the canonical default PILKOM dataset.
-     */
-    public static function resetToDefaults(): void
+    public static function defaultStudents(): array
     {
-        $passwordHash = Hash::make('juara');
-
-        DB::statement('SET FOREIGN_KEY_CHECKS=0');
-        SksRecognition::query()->truncate();
-        DB::table('achievement_external_members')->truncate();
-        AchievementPilkomMember::query()->truncate();
-        Achievement::query()->truncate();
-        DB::table('delegation_external_members')->truncate();
-        DB::table('delegation_pilkom_members')->truncate();
-        Delegation::query()->truncate();
-        Competition::query()->truncate();
-        Lecturer::query()->truncate();
-        Student::query()->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1');
-
-        $students = [
+        return [
             [
                 'id' => 'stu-1',
                 'username' => 'tuska',
@@ -169,11 +151,75 @@ class SimprestasiSeeder extends Seeder
                 'avatar_gradient' => 'from-[#0B46C6] to-[#2DD4BF]',
                 'photo_url' => '/students/akbar.png',
             ],
+            [
+                'id' => 'stu-10',
+                'username' => 'khairatul',
+                'name' => 'Khairatul Husna T.',
+                'nim' => '2404040',
+                'angkatan' => '2024',
+                'email' => 'khairatulhusnat@student.upi.edu',
+                'bio' => 'Mahasiswa Pendidikan Ilmu Komputer UPI angkatan 2024 yang aktif berkarya dan berinovasi di bidang UI/UX Design serta Web Development.',
+                'interests' => ['UI/UX Design', 'Web Development'],
+                'avatar_gradient' => 'from-[#0B46C6] to-[#38BDF8]',
+                'photo_url' => '/students/khairatul.png',
+            ],
+            [
+                'id' => 'stu-11',
+                'username' => 'raditya',
+                'name' => 'M. Raditya Santosa',
+                'nim' => '2404770',
+                'angkatan' => '2024',
+                'email' => 'mradityasantosa@student.upi.edu',
+                'bio' => 'Mahasiswa Pendidikan Ilmu Komputer UPI angkatan 2024 yang berfokus pada pengembangan Internet of Things (IoT) dan Microteaching.',
+                'interests' => ['IoT', 'Microteaching'],
+                'avatar_gradient' => 'from-[#BE123C] to-[#FB7185]',
+                'photo_url' => '/students/raditya.png',
+            ],
+            [
+                'id' => 'stu-12',
+                'username' => 'ariel',
+                'name' => 'Ariel Hidayatul Faqih',
+                'nim' => '2404220',
+                'angkatan' => '2024',
+                'email' => 'arielhidayatulfaqih@student.upi.edu',
+                'bio' => 'Mahasiswa Pendidikan Ilmu Komputer UPI angkatan 2024 dengan minat pada pengembangan Game Development dan Animasi digital.',
+                'interests' => ['Game Development', 'Animasi'],
+                'avatar_gradient' => 'from-[#072B82] to-[#2DD4BF]',
+                'photo_url' => '/students/ariel.png',
+            ],
         ];
+    }
 
-        foreach ($students as $stu) {
-            Student::create(array_merge($stu, ['password' => $passwordHash]));
+    public static function syncDefaultStudents(): void
+    {
+        $passwordHash = Hash::make('juara');
+        foreach (self::defaultStudents() as $stu) {
+            Student::updateOrCreate(
+                ['id' => $stu['id']],
+                array_merge($stu, ['password' => $passwordHash])
+            );
         }
+    }
+
+    /**
+     * Truncates and reseeds all application tables to the canonical default PILKOM dataset.
+     */
+    public static function resetToDefaults(): void
+    {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        SksRecognition::query()->truncate();
+        DB::table('achievement_external_members')->truncate();
+        AchievementPilkomMember::query()->truncate();
+        Achievement::query()->truncate();
+        DB::table('delegation_external_members')->truncate();
+        DB::table('delegation_pilkom_members')->truncate();
+        Delegation::query()->truncate();
+        Competition::query()->truncate();
+        Lecturer::query()->truncate();
+        Student::query()->truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1');
+
+        self::syncDefaultStudents();
 
         $lecturers = [
             ['id' => 'lec-1', 'name' => 'Prof. Dr. MUNIR, M.IT.', 'nip' => '196603252001121001', 'email' => 'munir@upi.edu', 'expertise' => ['Multimedia Pendidikan', 'Teknologi Informasi Pendidikan', 'LMS']],
