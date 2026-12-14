@@ -606,16 +606,16 @@ export const GuestPortal: React.FC = () => {
                   type="button"
                   onClick={() => openPortfolio(stu.id)}
                   aria-label={`Buka portofolio ${stu.name}`}
-                  className="flex w-28 shrink-0 items-end justify-center self-stretch pt-3 pl-2 sm:w-32"
+                  className="flex w-24 shrink-0 items-end justify-center self-stretch pt-2.5 pl-2 sm:w-28"
                 >
                   {stu.photoUrl ? (
                     <img
                       src={stu.photoUrl}
                       alt={stu.name}
-                      className="h-auto max-h-44 w-full object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="h-auto max-h-36 w-full object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-[18px] bg-slate-100 text-2xl font-extrabold text-[#072B82]">
+                    <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-[16px] bg-slate-100 text-xl font-extrabold text-[#072B82]">
                       {getInitials(stu.name)}
                     </div>
                   )}
@@ -638,12 +638,8 @@ export const GuestPortal: React.FC = () => {
                       )}
                     </div>
 
-                    <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500">
-                      @{stu.username} • Angk. {stu.angkatan}
-                    </p>
-
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                      {stu.bio}
+                    <p className="mt-0.5 truncate text-xs font-medium text-slate-500">
+                      Angkatan {stu.angkatan}
                     </p>
 
                     <div className="mt-2.5 flex flex-wrap gap-1">
