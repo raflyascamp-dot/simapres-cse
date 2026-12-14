@@ -1,7 +1,7 @@
 import type { SimprestasiDatabase } from '../types/simprestasi';
 import { buildCertificateSvgDataUrl, buildEventPhotoSvgDataUrl } from '../utils/helpers';
 
-export const SEED_VERSION = '2026-12-14-polaa2';
+export const SEED_VERSION = '2026-12-14-polaa3';
 
 export const SEED_DATABASE: SimprestasiDatabase = {
   students: [
@@ -80,6 +80,7 @@ export const SEED_DATABASE: SimprestasiDatabase = {
       bio: 'Mahasiswa Pendidikan Ilmu Komputer UPI angkatan 2025 yang menekuni Content Creation dan App Development.',
       interests: ['Content Creation', 'App Development'],
       avatarGradient: 'from-violet-700 to-sky-400',
+      photoUrl: '/students/fatihah.png',
       password: 'juara',
     },
     {
