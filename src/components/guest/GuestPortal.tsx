@@ -516,9 +516,6 @@ export const GuestPortal: React.FC = () => {
                     <p className="mt-1 text-xs font-semibold text-[#0B46C6]">
                       {ach.competitionTitle}
                     </p>
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">
-                      {ach.summary}
-                    </p>
 
                     {/* Clickable PILKOM Members */}
                     <div className="mt-4">
