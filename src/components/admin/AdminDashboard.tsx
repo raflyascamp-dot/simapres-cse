@@ -551,7 +551,7 @@ export const AdminDashboard: React.FC = () => {
                         className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-xs"
                       >
                         <span>
-                          <strong>{d.competitionTitle}</strong> — Tim {d.teamName ?? 'Individu'} •
+                          <strong>{d.competitionTitle}</strong> — Tim {d.teamName ?? 'Individu'},
                           Pembimbing: {d.advisor.name}
                         </span>
                         <span
@@ -657,8 +657,8 @@ export const AdminDashboard: React.FC = () => {
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-800">Tahun {row.year}</span>
                       <span className="font-bold text-[#0B46C6]">
-                        {row.total} Prestasi ({row.Internasional} Global • {row.Nasional} Nas •{' '}
-                        {row.AMLI} AMLI • {row.Regional} Reg)
+                        {row.total} Prestasi ({row.Internasional} Global, {row.Nasional} Nas,{' '}
+                        {row.AMLI} AMLI, {row.Regional} Reg)
                       </span>
                     </div>
                     <div className="flex h-6 w-full overflow-hidden rounded-lg bg-slate-100">
@@ -855,8 +855,8 @@ export const AdminDashboard: React.FC = () => {
                       <div>
                         <div className="mb-1.5 flex items-center gap-2">
                           <StatusBadge status={r.status} />
-                          <span className="text-xs font-bold text-slate-500">
-                            {r.sksCredits} SKS • {r.semester}
+                          <span className="text-xs font-bold text-slate-600">
+                            {r.sksCredits} SKS ({r.semester})
                           </span>
                         </div>
                         <h4 className="text-base font-extrabold text-slate-900">{r.targetCourse}</h4>
@@ -948,8 +948,11 @@ export const AdminDashboard: React.FC = () => {
                       <h4 className="text-base font-extrabold text-slate-900">
                         {getAchievementHeadline(a)}
                       </h4>
-                      <p className="text-xs text-slate-500">
-                        {getAchievementMetaLine(a)} • Pembimbing: {a.advisor.name}
+                      <p className="mt-0.5 text-xs font-medium text-slate-700">
+                        {getAchievementMetaLine(a)}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        Pembimbing: {a.advisor.name}
                       </p>
                       {a.title && (
                         <p className="mt-0.5 text-xs text-slate-600">
@@ -1032,8 +1035,9 @@ export const AdminDashboard: React.FC = () => {
                       <h4 className="text-base font-extrabold text-slate-900">
                         {d.competitionTitle}
                       </h4>
-                      <p className="text-xs text-slate-500">
-                        {d.organizer} • Pembimbing: {d.advisor.name} ({d.advisor.institution})
+                      <p className="mt-0.5 text-xs font-medium text-slate-700">{d.organizer}</p>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        Pembimbing: {d.advisor.name} ({d.advisor.institution})
                       </p>
                     </div>
                   </div>
@@ -1258,8 +1262,8 @@ export const AdminDashboard: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-sm font-extrabold text-slate-900">{c.title}</p>
-                    <p className="text-xs text-slate-500">
-                      {c.organizer} • Tenggat {c.deadlineLabel || formatDateID(c.deadline)}
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      {c.organizer} — Tenggat {c.deadlineLabel || formatDateID(c.deadline)}
                     </p>
                   </div>
                 </div>
@@ -1367,8 +1371,8 @@ export const AdminDashboard: React.FC = () => {
                   >
                     <div>
                       <p className="font-bold text-slate-900">{s.name}</p>
-                      <p className="text-slate-500">
-                        @{s.username} • NIM {s.nim} • Angk. {s.angkatan}
+                      <p className="text-slate-600">
+                        @{s.username} — NIM {s.nim} (Angkatan {s.angkatan})
                       </p>
                     </div>
                     <button

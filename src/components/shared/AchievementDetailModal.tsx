@@ -210,7 +210,7 @@ export const AchievementDetailModal: React.FC = () => {
                       key={ext.id}
                       className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700"
                     >
-                      <strong className="mr-1">{ext.name}</strong> ({ext.nim}) • {ext.department}
+                      <strong className="mr-1">{ext.name}</strong> ({ext.nim}) — {ext.department}
                     </span>
                   ))}
                 </div>
@@ -222,10 +222,10 @@ export const AchievementDetailModal: React.FC = () => {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
               <p className="font-bold text-slate-800">Lampiran Berkas Resmi</p>
-              <ul className="mt-1.5 space-y-1 text-slate-600">
-                <li>• Sertifikat: {achievement.certificateFile}</li>
-                <li>• Piagam / SK: {achievement.charterFile || '-'}</li>
-                <li>• Dokumentasi: {achievement.photoFile || '-'}</li>
+              <ul className="mt-1.5 space-y-1 text-slate-700">
+                <li>Sertifikat: {achievement.certificateFile}</li>
+                <li>Piagam / SK: {achievement.charterFile || '-'}</li>
+                <li>Dokumentasi: {achievement.photoFile || '-'}</li>
               </ul>
             </div>
             <div
@@ -241,7 +241,7 @@ export const AchievementDetailModal: React.FC = () => {
               </p>
               <p className="mt-1">
                 {eligibility.eligible
-                  ? 'Memenuhi syarat pengajuan konversi SKS (Terverifikasi • Juara 1–3 Tingkat Nasional).'
+                  ? 'Memenuhi syarat pengajuan konversi SKS (Terverifikasi, Juara 1–3 Tingkat Nasional).'
                   : eligibility.reason}
               </p>
             </div>

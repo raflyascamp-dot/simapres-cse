@@ -274,8 +274,8 @@ export const DosenDashboard: React.FC = () => {
                       <div>
                         <span className="font-bold text-amber-800">[Delegasi] </span>
                         <strong className="text-slate-900">{d.competitionTitle}</strong>
-                        <p className="text-slate-500">
-                          Tim {d.teamName ?? 'Individu'} • Diajukan {formatDateID(d.createdAt)}
+                        <p className="mt-0.5 text-slate-600">
+                          Tim {d.teamName ?? 'Individu'} — Diajukan {formatDateID(d.createdAt)}
                         </p>
                       </div>
                       <button
@@ -326,7 +326,9 @@ export const DosenDashboard: React.FC = () => {
                       <div>
                         <span className="font-bold text-[#BE123C]">[Konversi SKS] </span>
                         <strong className="text-slate-900">{r.targetCourse}</strong>
-                        <p className="text-slate-500">{r.sksCredits} SKS • {r.semester}</p>
+                        <p className="text-slate-600">
+                          {r.sksCredits} SKS ({r.semester})
+                        </p>
                       </div>
                       <button
                         type="button"
@@ -424,8 +426,9 @@ export const DosenDashboard: React.FC = () => {
                         <h4 className="text-base font-extrabold text-slate-900">
                           {d.competitionTitle}
                         </h4>
-                        <p className="text-xs text-slate-500">
-                          {d.organizer} • Pembimbing: <strong>{d.advisor.name}</strong>
+                        <p className="mt-0.5 text-xs font-medium text-slate-700">{d.organizer}</p>
+                        <p className="mt-0.5 text-xs text-slate-600">
+                          Pembimbing: <strong>{d.advisor.name}</strong>
                         </p>
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
@@ -688,7 +691,7 @@ export const DosenDashboard: React.FC = () => {
                         <span
                           className={`bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-white ${TAG_SHAPE_SM}`}
                         >
-                          {r.sksCredits} SKS • {r.semester}
+                          {r.sksCredits} SKS ({r.semester})
                         </span>
                       </div>
                       <h4 className="text-base font-extrabold text-slate-900">{r.targetCourse}</h4>

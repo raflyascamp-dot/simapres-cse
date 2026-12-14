@@ -72,7 +72,7 @@ export const StudentChip: React.FC<StudentChipProps> = ({
         </span>
         <span className="block truncate text-[11px] font-medium text-slate-500">
           {student.nim}
-          {roleInTeam ? ` • ${roleInTeam}` : ''}
+          {roleInTeam ? ` — ${roleInTeam}` : ''}
         </span>
       </span>
       {showConfirmation && confirmationStatus && (

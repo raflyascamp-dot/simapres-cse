@@ -601,7 +601,7 @@ export const GuestPortal: React.FC = () => {
                                 key={ext.id}
                                 className={`inline-flex items-center bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-white ${TAG_SHAPE_SM}`}
                               >
-                                {ext.name} • {ext.department}
+                                {ext.name} ({ext.department})
                               </span>
                             ))}
                           </div>

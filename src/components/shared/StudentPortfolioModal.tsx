@@ -96,9 +96,11 @@ export const StudentPortfolioModal: React.FC = () => {
                 <h2 id="portfolio-modal-title" className="mt-1.5 text-xl font-extrabold sm:text-2xl">
                   {student.name}
                 </h2>
-                <p className="text-xs text-blue-100 sm:text-sm">
-                  @{student.username} • NIM {student.nim} • Pendidikan Ilmu Komputer FPMIPA UPI
-                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-blue-100 sm:text-sm">
+                  <span>@{student.username}</span>
+                  <span>NIM {student.nim}</span>
+                  <span>Pendidikan Ilmu Komputer FPMIPA UPI</span>
+                </div>
               </div>
             </div>
 
@@ -233,8 +235,8 @@ export const StudentPortfolioModal: React.FC = () => {
                       </div>
 
                       <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3">
-                        <span className="text-[11px] font-medium text-slate-500">
-                          Peran: <strong>{memberRecord?.roleInTeam ?? 'Ketua'}</strong> •{' '}
+                        <span className="text-[11px] font-medium text-slate-600">
+                          Peran: <strong>{memberRecord?.roleInTeam ?? 'Ketua'}</strong> —{' '}
                           {ach.category}
                         </span>
                         <button

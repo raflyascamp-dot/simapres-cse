@@ -463,7 +463,7 @@ export const MahasiswaDashboard: React.FC = () => {
         achPhotoPreview ??
         buildEventPhotoSvgDataUrl({
           title: `${achRank} — ${achCompTitle.trim()}`,
-          subtitle: `${[cleanBranch, cleanTitle].filter(Boolean).join(' • ') || achOrganizer.trim()} • PILKOM UPI`,
+          subtitle: [cleanBranch, cleanTitle, achOrganizer.trim(), 'PILKOM UPI'].filter(Boolean).join(' — '),
         }),
       summary: achSummary.trim() || 'Capaian prestasi mahasiswa Pendidikan Ilmu Komputer UPI.',
     };
@@ -593,7 +593,8 @@ export const MahasiswaDashboard: React.FC = () => {
         kind: 'delegasi' as const,
         id: d.id,
         title: d.competitionTitle,
-        subtitle: `${d.organizer} • Pembimbing: ${d.advisor.name}`,
+        subtitle: d.organizer,
+        secondaryMeta: `Pembimbing: ${d.advisor.name}`,
         statusLabel: d.status,
         bucket:
           d.status === 'Terverifikasi'
@@ -614,7 +615,8 @@ export const MahasiswaDashboard: React.FC = () => {
         kind: 'prestasi' as const,
         id: a.id,
         title: `${a.rank} — ${getAchievementHeadline(a)}`,
-        subtitle: `${getAchievementMetaLine(a)} • Pembimbing: ${a.advisor.name}`,
+        subtitle: getAchievementMetaLine(a),
+        secondaryMeta: `Pembimbing: ${a.advisor.name}`,
         statusLabel: a.status,
         bucket:
           a.status === 'Terverifikasi'
@@ -640,9 +642,8 @@ export const MahasiswaDashboard: React.FC = () => {
           kind: 'rekognisi' as const,
           id: r.id,
           title: r.targetCourse,
-          subtitle: `${r.sksCredits} SKS (${r.semester}) • Dasar: ${ach?.rank ?? ''} ${
-            ach?.competitionTitle ?? ''
-          }`,
+          subtitle: `${r.sksCredits} SKS (${r.semester})`,
+          secondaryMeta: `Dasar: ${ach?.rank ?? ''} ${ach?.competitionTitle ?? ''}`.trim(),
           statusLabel: r.status,
           bucket:
             r.status === 'Disetujui'
@@ -675,6 +676,7 @@ export const MahasiswaDashboard: React.FC = () => {
       return (
         item.title.toLowerCase().includes(q) ||
         item.subtitle.toLowerCase().includes(q) ||
+        item.secondaryMeta.toLowerCase().includes(q) ||
         item.id.toLowerCase().includes(q)
       );
     });
@@ -868,11 +870,16 @@ export const MahasiswaDashboard: React.FC = () => {
                         >
                           Tag Delegasi Lomba
                         </span>
-                        <p className="mt-1 text-sm font-bold text-slate-900">{d.competitionTitle}</p>
-                        <p className="text-xs text-slate-600">
-                          Ditandai oleh <strong>{sender?.name}</strong> (@{sender?.username}) • Tim{' '}
-                          <strong>{d.teamName ?? '-'}</strong>
-                        </p>
+                        <p className="mt-1.5 text-sm font-bold text-slate-900">{d.competitionTitle}</p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-slate-600">
+                          <span>
+                            Tim: <strong className="text-slate-900">{d.teamName ?? 'Individu'}</strong>
+                          </span>
+                          <span>
+                            Ditandai oleh <strong className="text-slate-900">{sender?.name}</strong>{' '}
+                            (@{sender?.username})
+                          </span>
+                        </div>
                       </div>
                       <div className="flex gap-2">
                         <button
@@ -911,10 +918,21 @@ export const MahasiswaDashboard: React.FC = () => {
                         >
                           Tag Capaian Prestasi ({a.rank})
                         </span>
-                        <p className="mt-1 text-sm font-bold text-slate-900">{a.title}</p>
-                        <p className="text-xs text-slate-600">
-                          {a.competitionTitle} • Ditandai oleh <strong>{sender?.name}</strong>
+                        <p className="mt-1.5 text-sm font-bold text-slate-900">
+                          {getAchievementHeadline(a)}
                         </p>
+                        {a.title && (
+                          <p className="mt-0.5 text-xs text-slate-700">
+                            Karya: <strong>{a.title}</strong>
+                          </p>
+                        )}
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-slate-600">
+                          {getAchievementMetaLine(a) && <span>{getAchievementMetaLine(a)}</span>}
+                          <span>
+                            Ditandai oleh <strong className="text-slate-900">{sender?.name}</strong>{' '}
+                            (@{sender?.username})
+                          </span>
+                        </div>
                       </div>
                       <div className="flex gap-2">
                         <button
@@ -970,7 +988,10 @@ export const MahasiswaDashboard: React.FC = () => {
                   >
                     <div className="min-w-0">
                       <p className="font-bold text-slate-900">{item.title}</p>
-                      <p className="mt-0.5 text-slate-600">{item.subtitle}</p>
+                      <p className="mt-0.5 text-slate-700">{item.subtitle}</p>
+                      {item.secondaryMeta && (
+                        <p className="mt-0.5 text-[11px] text-slate-600">{item.secondaryMeta}</p>
+                      )}
                     </div>
                     <StatusBadge status={item.statusLabel} />
                   </div>
@@ -1126,12 +1147,18 @@ export const MahasiswaDashboard: React.FC = () => {
                             {typeBadge.label}
                           </span>
                           <StatusBadge status={item.statusLabel} />
-                          <span className="text-[11px] text-slate-400">
-                            ID: {item.id} • Update: {formatDateID(item.updatedAt)}
+                          <span className="text-[11px] text-slate-500">
+                            ID: {item.id}
+                          </span>
+                          <span className="text-[11px] text-slate-500">
+                            Diperbarui {formatDateID(item.updatedAt)}
                           </span>
                         </div>
                         <h3 className="text-base font-extrabold text-slate-900">{item.title}</h3>
-                        <p className="text-xs text-slate-500">{item.subtitle}</p>
+                        <p className="mt-0.5 text-xs font-medium text-slate-700">{item.subtitle}</p>
+                        {item.secondaryMeta && (
+                          <p className="mt-0.5 text-xs text-slate-600">{item.secondaryMeta}</p>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
@@ -1453,9 +1480,9 @@ export const MahasiswaDashboard: React.FC = () => {
                       <h4 className="text-base font-extrabold text-slate-900">
                         {d.competitionTitle}
                       </h4>
-                      <p className="text-xs text-slate-500">
-                        {d.organizer} • Pembimbing: <strong>{d.advisor.name}</strong> (
-                        {d.advisor.institution})
+                      <p className="mt-0.5 text-xs font-medium text-slate-700">{d.organizer}</p>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        Pembimbing: <strong>{d.advisor.name}</strong> ({d.advisor.institution})
                       </p>
                     </div>
 
@@ -1510,7 +1537,7 @@ export const MahasiswaDashboard: React.FC = () => {
                         key={ext.id}
                         className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700"
                       >
-                        {ext.name} • {ext.department}
+                        {ext.name} ({ext.department})
                       </span>
                     ))}
                   </div>
@@ -1920,7 +1947,7 @@ export const MahasiswaDashboard: React.FC = () => {
 
               <div>
                 <label htmlFor="rec-ach" className="mb-1 block text-xs font-semibold text-slate-700">
-                  Pilih Prestasi Eligible (Terverifikasi • Juara 1–3 Nasional) *
+                  Pilih Prestasi Eligible (Terverifikasi, Juara 1–3 Nasional) *
                 </label>
                 <CustomSelect
                   id="rec-ach"
@@ -2056,8 +2083,8 @@ export const MahasiswaDashboard: React.FC = () => {
                     <div>
                       <div className="mb-1.5 flex items-center gap-2">
                         <StatusBadge status={r.status} />
-                        <span className="text-xs font-semibold text-slate-500">
-                          {r.semester} • {r.sksCredits} SKS
+                        <span className="text-xs font-semibold text-slate-600">
+                          {r.semester} ({r.sksCredits} SKS)
                         </span>
                       </div>
                       <h4 className="text-base font-extrabold text-slate-900">{r.targetCourse}</h4>

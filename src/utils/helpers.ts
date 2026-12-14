@@ -416,7 +416,7 @@ export function getAchievementHeadline(a: Pick<Achievement, 'competitionTitle'>)
 export function getAchievementMetaLine(
   a: Pick<Achievement, 'branch' | 'organizer'>
 ): string {
-  return [a.branch?.trim(), a.organizer?.trim()].filter(Boolean).join(' • ');
+  return [a.branch?.trim(), a.organizer?.trim()].filter(Boolean).join(' — ');
 }
 
 export function getAchievementLabel(

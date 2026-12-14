@@ -135,9 +135,9 @@ export const TeamAndAdvisorFields: React.FC<TeamAndAdvisorFieldsProps> = ({
                   Terisi Otomatis dari Akun
                 </span>
               </div>
-              <p className="text-xs text-slate-600">
-                @{currentStudent.username} • NIM {currentStudent.nim} • Angkatan{' '}
-                {currentStudent.angkatan} • Pendidikan Ilmu Komputer UPI
+              <p className="mt-0.5 text-xs text-slate-600">
+                @{currentStudent.username} — NIM {currentStudent.nim} (Angkatan{' '}
+                {currentStudent.angkatan}) — Pendidikan Ilmu Komputer UPI
               </p>
             </div>
           </div>
@@ -258,7 +258,7 @@ export const TeamAndAdvisorFields: React.FC<TeamAndAdvisorFieldsProps> = ({
                         <span>
                           <strong className="text-slate-900">{stu.name}</strong>{' '}
                           <span className="text-slate-500">
-                            (@{stu.username} • {stu.nim})
+                            (@{stu.username}, NIM {stu.nim})
                           </span>
                         </span>
                       </span>
