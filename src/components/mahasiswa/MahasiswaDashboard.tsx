@@ -33,9 +33,9 @@ import {
   LEVELS,
   PILKOM_COURSES,
   RANKS,
+  DEFAULT_CERTIFICATE_PREVIEW_URL,
   TAG_SHAPE_SM,
   buildAchievementSteps,
-  buildCertificateSvgDataUrl,
   buildDelegationSteps,
   buildEventPhotoSvgDataUrl,
   buildRecognitionSteps,
@@ -46,6 +46,7 @@ import {
   getTeamConfirmationSummary,
   isEligibleForSksConversion,
   isStudentInRecord,
+  resolveCertificatePreview,
 } from '../../utils/helpers';
 import { DashboardShell, type SidebarNavItem } from '../layout/DashboardShell';
 import { AlmetPhotoUploadField } from '../shared/AlmetPhotoUploadField';
@@ -454,19 +455,7 @@ export const MahasiswaDashboard: React.FC = () => {
       externalMembers: achPartType === 'Tim' ? achExtMembers : [],
       advisor: achAdvisor,
       certificateFile: achCertFile || `sertifikat-${parsedYear}.pdf`,
-      certificatePreview:
-        achCertPreview ??
-        buildCertificateSvgDataUrl({
-          recipient:
-            achPartType === 'Tim' && achTeamName.trim()
-              ? `${achTeamName.trim()} (${currentStudent.name})`
-              : currentStudent.name,
-          rank: achRank.toUpperCase(),
-          competition: achCompTitle.trim(),
-          organizer: achOrganizer.trim() || 'Penyelenggara Resmi',
-          level: `Tingkat ${achLevel}`,
-          year: parsedYear,
-        }),
+      certificatePreview: resolveCertificatePreview(achCertPreview),
       charterFile: achCharterFile || `piagam-${parsedYear}.pdf`,
       photoFile: achPhotoFile || `dokumentasi-${parsedYear}.jpg`,
       photoPreview:
@@ -509,7 +498,13 @@ export const MahasiswaDashboard: React.FC = () => {
     setAchExtMembers(a.externalMembers);
     setAchAdvisor(a.advisor);
     setAchCertFile(a.certificateFile);
-    setAchCertPreview(a.certificatePreview);
+    setAchCertPreview(
+      a.certificatePreview &&
+        a.certificatePreview !== DEFAULT_CERTIFICATE_PREVIEW_URL &&
+        !a.certificatePreview.startsWith('data:image/svg+xml')
+        ? a.certificatePreview
+        : undefined
+    );
     setAchCharterFile(a.charterFile);
     setAchPhotoFile(a.photoFile);
     setAchPhotoPreview(a.photoPreview);

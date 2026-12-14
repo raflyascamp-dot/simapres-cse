@@ -283,50 +283,17 @@ export function getStudentFromList(
   return students.find((s) => s.id === studentId);
 }
 
+export const DEFAULT_CERTIFICATE_PREVIEW_URL = '/sertifikat-default.jpg';
+
 /**
- * Generates crisp vector SVG certificate preview data URI for seed/demo records.
+ * Resolves the certificate preview image URL, falling back to the default template
+ * whenever an achievement has no uploaded bitmap scan or uses a legacy SVG placeholder.
  */
-export function buildCertificateSvgDataUrl(opts: {
-  recipient: string;
-  rank: string;
-  competition: string;
-  organizer: string;
-  level: string;
-  year: number;
-}): string {
-  const esc = (s: string) =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#F8FAFC"/>
-        <stop offset="100%" stop-color="#EFF6FF"/>
-      </linearGradient>
-      <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#072B82"/>
-        <stop offset="100%" stop-color="#0B46C6"/>
-      </linearGradient>
-    </defs>
-    <rect width="800" height="520" fill="url(#bg)"/>
-    <rect x="20" y="20" width="760" height="480" rx="16" fill="#FFFFFF" stroke="#0B46C6" stroke-width="4"/>
-    <rect x="32" y="32" width="736" height="456" rx="10" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="6 4"/>
-    <rect x="32" y="32" width="736" height="92" rx="10" fill="url(#hdr)"/>
-    <text x="400" y="72" text-anchor="middle" fill="#2DD4BF" font-family="sans-serif" font-size="14" font-weight="700" letter-spacing="3">SERTIFIKAT PENGHARGAAN • ${esc(opts.level.toUpperCase())}</text>
-    <text x="400" y="102" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="800">${esc(opts.organizer)}</text>
-    <text x="400" y="185" text-anchor="middle" fill="#64748B" font-family="sans-serif" font-size="15">Diberikan sebagai pengakuan resmi atas capaian</text>
-    <rect x="260" y="205" width="280" height="44" rx="22" fill="#0B46C6"/>
-    <text x="400" y="233" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="20" font-weight="800">${esc(opts.rank)}</text>
-    <text x="400" y="295" text-anchor="middle" fill="#0F172A" font-family="sans-serif" font-size="26" font-weight="800">${esc(opts.recipient)}</text>
-    <text x="400" y="335" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="17" font-weight="600">${esc(opts.competition)}</text>
-    <line x1="160" y1="395" x2="340" y2="395" stroke="#CBD5E1" stroke-width="2"/>
-    <text x="250" y="420" text-anchor="middle" fill="#64748B" font-family="sans-serif" font-size="13">Panitia Penyelenggara • ${opts.year}</text>
-    <line x1="460" y1="395" x2="640" y2="395" stroke="#CBD5E1" stroke-width="2"/>
-    <text x="550" y="420" text-anchor="middle" fill="#64748B" font-family="sans-serif" font-size="13">Tervalidasi SIMPRESTASI PILKOM</text>
-    <circle cx="400" cy="410" r="28" fill="#BE123C" opacity="0.14"/>
-    <circle cx="400" cy="410" r="20" fill="#BE123C"/>
-    <text x="400" y="415" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="11" font-weight="800">UPI</text>
-  </svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+export function resolveCertificatePreview(preview?: string): string {
+  if (!preview || preview.startsWith('data:image/svg+xml')) {
+    return DEFAULT_CERTIFICATE_PREVIEW_URL;
+  }
+  return preview;
 }
 
 /**

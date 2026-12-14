@@ -1,7 +1,7 @@
 import type { SimprestasiDatabase } from '../types/simprestasi';
-import { buildCertificateSvgDataUrl, buildEventPhotoSvgDataUrl } from '../utils/helpers';
+import { DEFAULT_CERTIFICATE_PREVIEW_URL, buildEventPhotoSvgDataUrl } from '../utils/helpers';
 
-export const SEED_VERSION = '2026-12-14-polaa3';
+export const SEED_VERSION = '2026-12-14-cert1';
 
 export const SEED_DATABASE: SimprestasiDatabase = {
   students: [
@@ -377,14 +377,7 @@ export const SEED_DATABASE: SimprestasiDatabase = {
         institution: 'Pendidikan Ilmu Komputer UPI',
       },
       certificateFile: 'sertifikat-nysi-2026-tuska.pdf',
-      certificatePreview: buildCertificateSvgDataUrl({
-        recipient: 'Tuska Pratama',
-        rank: 'MEDALI EMAS',
-        competition: 'National Young Scientist Innovation 2026 (NYSI) — Bahasa Inggris',
-        organizer: 'Pusat Olimpiade Sains Indonesia (POSI)',
-        level: 'Tingkat Nasional',
-        year: 2026,
-      }),
+      certificatePreview: DEFAULT_CERTIFICATE_PREVIEW_URL,
       charterFile: 'piagam-medali-emas-nysi-2026.pdf',
       photoFile: 'tuska.png',
       photoPreview: buildEventPhotoSvgDataUrl({

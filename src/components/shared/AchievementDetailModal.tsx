@@ -12,6 +12,7 @@ import {
 } from '@phosphor-icons/react';
 import { useApp } from '../../context/AppContext';
 import {
+  DEFAULT_CERTIFICATE_PREVIEW_URL,
   formatDateID,
   getAchievementHeadline,
   getAchievementLabel,
@@ -103,18 +104,20 @@ export const AchievementDetailModal: React.FC = () => {
                 </button>
               </div>
               <span className="hidden text-xs text-slate-500 sm:inline">
-                {previewTab === 'sertifikat' ? achievement.certificateFile : achievement.photoFile}
+                {previewTab === 'sertifikat'
+                  ? achievement.certificateFile || 'sertifikat-default.jpg'
+                  : achievement.photoFile}
               </span>
             </div>
 
             <div className="p-4">
-              {previewTab === 'sertifikat' && achievement.certificatePreview ? (
+              {previewTab === 'sertifikat' ? (
                 <img
-                  src={achievement.certificatePreview}
+                  src={DEFAULT_CERTIFICATE_PREVIEW_URL}
                   alt={`Sertifikat ${getAchievementLabel(achievement)}`}
-                  className="mx-auto max-h-80 w-auto rounded-xl border border-slate-200 shadow-sm"
+                  className="mx-auto max-h-96 w-auto rounded-xl border border-slate-200 bg-white object-contain shadow-sm"
                 />
-              ) : previewTab === 'foto' && achievement.photoPreview ? (
+              ) : achievement.photoPreview ? (
                 <img
                   src={achievement.photoPreview}
                   alt={`Dokumentasi ${getAchievementLabel(achievement)}`}
@@ -124,9 +127,7 @@ export const AchievementDetailModal: React.FC = () => {
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white py-12 text-center">
                   <FilePdf size={36} className="text-[#0B46C6]" aria-hidden="true" />
                   <p className="mt-2 text-sm font-semibold text-slate-800">
-                    {previewTab === 'sertifikat'
-                      ? achievement.certificateFile
-                      : achievement.photoFile}
+                    {achievement.photoFile || 'Dokumentasi belum tersedia'}
                   </p>
                   <p className="text-xs text-slate-500">
                     Berkas terlampir pada repositori SIMPRESTASI PILKOM
