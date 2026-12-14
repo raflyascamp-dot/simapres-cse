@@ -138,12 +138,18 @@ function loadInitialDatabase(): SimprestasiDatabase {
     if (raw) {
       const parsed = JSON.parse(raw) as SimprestasiDatabase;
       if (parsed && Array.isArray(parsed.students) && Array.isArray(parsed.achievements)) {
-        // Backfill demo portrait photoUrl if upgrading from older cached state
+        // Backfill demo portrait photoUrl & competition posters if upgrading from older cached state
         parsed.students = parsed.students.map((stu) => {
           if (stu.photoUrl) return stu;
           const seedMatch = SEED_DATABASE.students.find((s) => s.id === stu.id);
           return seedMatch?.photoUrl ? { ...stu, photoUrl: seedMatch.photoUrl } : stu;
         });
+        if (
+          !Array.isArray(parsed.competitions) ||
+          !parsed.competitions.some((c) => Boolean(c.posterUrl))
+        ) {
+          parsed.competitions = SEED_DATABASE.competitions;
+        }
         return parsed;
       }
     }

@@ -227,9 +227,11 @@ export function formatDateID(isoDate: string): string {
 }
 
 export function getDaysUntil(isoDate: string): number {
-  const target = new Date(isoDate);
-  const now = new Date('2026-12-12T00:00:00');
-  return Math.ceil((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  if (!isoDate) return Number.NaN;
+  const target = new Date(isoDate.includes('T') ? isoDate : `${isoDate}T00:00:00`);
+  if (Number.isNaN(target.getTime())) return Number.NaN;
+  const now = new Date('2026-12-14T00:00:00');
+  return Math.round((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 export function getInitials(name: string): string {

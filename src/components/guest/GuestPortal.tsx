@@ -1,9 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowRight,
-  ArrowUpRight,
   CalendarBlank,
-  CaretDown,
   Certificate,
   Funnel,
   GlobeHemisphereEast,
@@ -11,9 +8,14 @@ import {
   RocketLaunch,
   Trophy,
   UsersThree,
+  X,
 } from '@phosphor-icons/react';
 import { useApp } from '../../context/AppContext';
-import type { CompetitionCategory, CompetitionLevel } from '../../types/simprestasi';
+import type {
+  CompetitionCategory,
+  CompetitionInfo,
+  CompetitionLevel,
+} from '../../types/simprestasi';
 import {
   CATEGORIES,
   LEVELS,
@@ -43,6 +45,7 @@ export const GuestPortal: React.FC = () => {
   const [selectedLevel, setSelectedLevel] = useState<CompetitionLevel | 'Semua'>('Semua');
   const [selectedCategory, setSelectedCategory] = useState<CompetitionCategory | 'Semua'>('Semua');
   const [studentSearch, setStudentSearch] = useState('');
+  const [posterModalComp, setPosterModalComp] = useState<CompetitionInfo | null>(null);
 
   const verifiedAchievements = useMemo(
     () => db.achievements.filter((a) => a.status === 'Terverifikasi'),
@@ -364,16 +367,6 @@ export const GuestPortal: React.FC = () => {
               </button>
             ))}
           </div>
-
-          {/* Bottom Centered Scroll Cue */}
-          <button
-            type="button"
-            onClick={() => scrollTo('hall-of-fame')}
-            aria-label="Gulir ke Hall of Fame"
-            className="mt-9 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition-all hover:translate-y-0.5 hover:border-[#0B46C6] hover:text-[#0B46C6]"
-          >
-            <CaretDown size={18} weight="bold" />
-          </button>
         </div>
       </section>
 
@@ -636,11 +629,6 @@ export const GuestPortal: React.FC = () => {
                           </p>
                         </div>
                       </div>
-                      <ArrowUpRight
-                        size={16}
-                        className="shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0B46C6]"
-                        aria-hidden="true"
-                      />
                     </div>
                     <p className="mt-3 line-clamp-2 text-xs text-slate-600">{stu.bio}</p>
                   </div>
@@ -684,80 +672,162 @@ export const GuestPortal: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {db.competitions.map((comp) => {
             const daysLeft = getDaysUntil(comp.deadline);
-            const urgent = daysLeft >= 0 && daysLeft <= 10;
+            const hasNumericDays = !Number.isNaN(daysLeft);
+            const urgent = hasNumericDays && daysLeft >= 0 && daysLeft <= 10;
+            const isClosed = !comp.isOpen || (hasNumericDays && daysLeft < 0);
+            const branches =
+              comp.branches && comp.branches.length > 0 ? comp.branches : [comp.category];
+            const deadlineText =
+              comp.deadlineLabel || (comp.deadline ? formatDateID(comp.deadline) : 'Lihat Poster / Bio');
+
             return (
               <div
                 key={comp.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition-all hover:border-[#0B46C6]/40 hover:shadow-md"
+                className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs transition-all hover:border-[#0B46C6]/40 hover:shadow-md sm:flex-row sm:items-stretch"
               >
-                <div>
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <LevelBadge level={comp.level} />
+                {/* Left Portrait / A4 Poster */}
+                <button
+                  type="button"
+                  onClick={() => comp.posterUrl && setPosterModalComp(comp)}
+                  disabled={!comp.posterUrl}
+                  aria-label={`Perbesar poster ${comp.title}`}
+                  className="group relative aspect-[3/4] w-full shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:w-44 md:w-48"
+                >
+                  {comp.posterUrl ? (
+                    <img
+                      src={comp.posterUrl}
+                      alt={`Poster ${comp.title}`}
+                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center bg-[#072B82] p-4 text-center text-white">
+                      <Trophy size={28} weight="fill" className="text-[#2DD4BF]" aria-hidden="true" />
+                      <span className="mt-2 text-xs font-bold leading-snug">{comp.title}</span>
+                    </div>
+                  )}
+                </button>
+
+                {/* Right Essential Competition Details */}
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <LevelBadge level={comp.level} label={comp.levelLabel} />
                       <span
-                        className={`bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-white ${TAG_SHAPE_SM}`}
+                        className={`px-2.5 py-0.5 text-[11px] font-extrabold ${TAG_SHAPE_SM} ${
+                          isClosed
+                            ? 'bg-slate-600 text-white'
+                            : !hasNumericDays
+                              ? 'bg-emerald-700 text-white'
+                              : urgent
+                                ? 'bg-[#BE123C] text-white'
+                                : 'bg-emerald-700 text-white'
+                        }`}
                       >
-                        {comp.category}
+                        {isClosed
+                          ? 'Ditutup'
+                          : !hasNumericDays
+                            ? 'Pendaftaran Buka'
+                            : daysLeft === 0
+                              ? 'H-0'
+                              : `H-${daysLeft}`}
                       </span>
                     </div>
-                    <span
-                      className={`px-2.5 py-0.5 text-[11px] font-extrabold ${TAG_SHAPE_SM} ${
-                        !comp.isOpen || daysLeft < 0
-                          ? 'bg-slate-600 text-white'
-                          : urgent
-                            ? 'bg-[#BE123C] text-white'
-                            : 'bg-emerald-700 text-white'
-                      }`}
-                    >
-                      {!comp.isOpen || daysLeft < 0
-                        ? 'Ditutup'
-                        : daysLeft === 0
-                          ? 'Tutup Hari Ini'
-                          : `H-${daysLeft}`}
-                    </span>
+
+                    <h3 className="mt-2.5 text-base font-extrabold leading-snug text-slate-900">
+                      {comp.title}
+                    </h3>
+                    <p className="mt-0.5 text-xs font-bold text-[#0B46C6]">{comp.organizer}</p>
+
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {branches.map((branch) => (
+                        <span
+                          key={branch}
+                          className={`bg-[#072B82] px-2.5 py-0.5 text-[11px] font-bold text-white ${TAG_SHAPE_SM}`}
+                        >
+                          {branch}
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
-                  <h3 className="text-base font-extrabold text-slate-900">{comp.title}</h3>
-                  <p className="mt-0.5 text-xs font-semibold text-[#0B46C6]">{comp.organizer}</p>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-600">{comp.description}</p>
-                </div>
-
-                <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
-                  <div className="flex items-center justify-between text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <CalendarBlank size={14} aria-hidden="true" />
-                      Tenggat: <strong className="text-slate-800">{formatDateID(comp.deadline)}</strong>
-                    </span>
-                    <a
-                      href={comp.guideUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-semibold text-[#0B46C6] hover:underline"
+                  <div className="space-y-2.5 border-t border-slate-100 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarBlank size={14} aria-hidden="true" />
+                        <span>
+                          Tenggat: <strong className="text-slate-900">{deadlineText}</strong>
+                        </span>
+                      </span>
+                      {comp.guideUrl && (
+                        <a
+                          href={comp.guideUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-semibold text-[#0B46C6] hover:underline"
+                        >
+                          Panduan
+                        </a>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isClosed}
+                      onClick={() => {
+                        setPrefilledCompetitionId(comp.id);
+                        setRole('mahasiswa');
+                      }}
+                      className="inline-flex w-full items-center justify-center rounded-xl bg-[#0B46C6] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#072B82] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
                     >
-                      Panduan
-                    </a>
+                      {isClosed ? 'Pendaftaran Ditutup' : 'Daftar Delegasi'}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    disabled={!comp.isOpen}
-                    onClick={() => {
-                      setPrefilledCompetitionId(comp.id);
-                      setRole('mahasiswa');
-                    }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0B46C6] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#072B82] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
-                  >
-                    Daftarkan Delegasi PILKOM
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </button>
                 </div>
               </div>
             );
           })}
         </div>
       </section>
+
+      {/* Fullscreen Poster Lightbox Modal */}
+      {posterModalComp && posterModalComp.posterUrl && (
+        <div
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Poster ${posterModalComp.title}`}
+          onClick={() => setPosterModalComp(null)}
+        >
+          <div
+            className="relative max-h-[92vh] w-full max-w-xl overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 bg-[#072B82] px-4 py-3 text-white">
+              <div className="min-w-0 pr-2">
+                <p className="truncate text-sm font-extrabold">{posterModalComp.title}</p>
+                <p className="truncate text-[11px] text-blue-100">{posterModalComp.organizer}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPosterModalComp(null)}
+                aria-label="Tutup pratinjau poster"
+                className="rounded-lg p-1.5 text-white/80 hover:bg-white/15 hover:text-white"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="flex max-h-[80vh] items-center justify-center bg-slate-900 p-3">
+              <img
+                src={posterModalComp.posterUrl}
+                alt={`Poster ${posterModalComp.title}`}
+                className="max-h-[75vh] w-auto rounded-lg object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -56,10 +56,14 @@ export interface CompetitionInfo {
   title: string;
   organizer: string;
   category: CompetitionCategory;
+  branches?: string[];
   level: CompetitionLevel;
+  levelLabel?: string;
   deadline: string;
+  deadlineLabel?: string;
   eventDate: string;
   guideUrl: string;
+  posterUrl?: string;
   description: string;
   isOpen: boolean;
 }

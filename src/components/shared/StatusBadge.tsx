@@ -46,13 +46,16 @@ export const StatusBadge: React.FC<{
   );
 };
 
-export const LevelBadge: React.FC<{ level: CompetitionLevel }> = ({ level }) => (
+export const LevelBadge: React.FC<{ level: CompetitionLevel; label?: string }> = ({
+  level,
+  label,
+}) => (
   <span
     className={`inline-flex items-center border px-2.5 py-0.5 text-xs font-bold ${TAG_SHAPE_SM} ${getLevelBadgeClasses(
       level
     )}`}
   >
-    {level}
+    {label ?? level}
   </span>
 );
 

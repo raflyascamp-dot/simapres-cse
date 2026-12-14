@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ArrowSquareOut,
   CheckCircle,
   Copy,
   GraduationCap,
@@ -217,7 +216,6 @@ export const StudentPortfolioModal: React.FC = () => {
                           className="inline-flex items-center gap-1 text-xs font-bold text-[#0B46C6] hover:underline"
                         >
                           Lihat Sertifikat
-                          <ArrowSquareOut size={13} aria-hidden="true" />
                         </button>
                       </div>
                     </article>

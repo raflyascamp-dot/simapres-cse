@@ -874,7 +874,7 @@ export const MahasiswaDashboard: React.FC = () => {
                 onClick={() => setActiveTab('pemantauan')}
                 className="text-xs font-bold text-[#0B46C6] hover:underline"
               >
-                Buka Pemantauan Status Lengkap →
+                Buka Pemantauan Status Lengkap
               </button>
             </div>
             {trackingItems.length === 0 ? (

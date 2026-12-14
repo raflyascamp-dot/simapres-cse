@@ -63,6 +63,8 @@ export const AdminDashboard: React.FC = () => {
   const [compLevel, setCompLevel] = useState<CompetitionLevel>('Nasional');
   const [compDeadline, setCompDeadline] = useState('2027-02-01');
   const [compEventDate, setCompEventDate] = useState('2027-03-15');
+  const [compBranches, setCompBranches] = useState('');
+  const [compPosterUrl, setCompPosterUrl] = useState<string>('');
   const [compDesc, setCompDesc] = useState('');
 
   // Account creation forms
@@ -164,19 +166,27 @@ export const AdminDashboard: React.FC = () => {
   const handleAddCompetition = (e: React.FormEvent) => {
     e.preventDefault();
     if (!compTitle.trim() || !compOrganizer.trim()) return;
+    const parsedBranches = compBranches
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     addCompetition({
       title: compTitle.trim(),
       organizer: compOrganizer.trim(),
       category: compCat,
+      branches: parsedBranches.length > 0 ? parsedBranches : undefined,
       level: compLevel,
       deadline: compDeadline,
       eventDate: compEventDate,
       guideUrl: 'https://pusatprestasinasional.kemendikdasmen.go.id',
+      posterUrl: compPosterUrl || undefined,
       description: compDesc.trim() || 'Informasi kompetisi resmi rekomendasi Prodi PILKOM UPI.',
       isOpen: true,
     });
     setCompTitle('');
     setCompOrganizer('');
+    setCompBranches('');
+    setCompPosterUrl('');
     setCompDesc('');
   };
 
@@ -308,7 +318,7 @@ export const AdminDashboard: React.FC = () => {
                 onClick={() => setActiveTab('approval')}
                 className="text-xs font-bold text-[#0B46C6] hover:underline"
               >
-                Buka Antrean Validasi &amp; Approval →
+                Buka Antrean Validasi &amp; Approval
               </button>
             </div>
 
@@ -447,7 +457,7 @@ export const AdminDashboard: React.FC = () => {
                             }}
                             className="font-bold text-[#0B46C6] hover:underline"
                           >
-                            Proses →
+                            Proses
                           </button>
                         </div>
                       ))}
@@ -467,7 +477,7 @@ export const AdminDashboard: React.FC = () => {
                             }}
                             className="font-bold text-[#0B46C6] hover:underline"
                           >
-                            Proses →
+                            Proses
                           </button>
                         </div>
                       ))}
@@ -568,7 +578,7 @@ export const AdminDashboard: React.FC = () => {
                               }}
                               className="font-bold text-[#0B46C6] hover:underline"
                             >
-                              Setujui Final →
+                              Setujui Final
                             </button>
                           </div>
                         );
@@ -1130,10 +1140,43 @@ export const AdminDashboard: React.FC = () => {
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
                 />
               </div>
+              <div>
+                <label htmlFor="adm-comp-branches" className="mb-1 block text-xs font-semibold text-slate-700">
+                  Cabang Lomba (pisahkan koma)
+                </label>
+                <input
+                  id="adm-comp-branches"
+                  type="text"
+                  value={compBranches}
+                  onChange={(e) => setCompBranches(e.target.value)}
+                  placeholder="Contoh: UI/UX, Web Dev, Cyber Security"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label htmlFor="adm-comp-poster" className="mb-1 block text-xs font-semibold text-slate-700">
+                  Poster Lomba (PNG/JPG)
+                </label>
+                <input
+                  id="adm-comp-poster"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === 'string') setCompPosterUrl(reader.result);
+                    };
+                    reader.readAsDataURL(f);
+                  }}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs"
+                />
+              </div>
             </div>
             <div>
               <label htmlFor="adm-comp-desc" className="mb-1 block text-xs font-semibold text-slate-700">
-                Deskripsi Lomba
+                Catatan Tambahan (Opsional)
               </label>
               <input
                 id="adm-comp-desc"
@@ -1161,22 +1204,31 @@ export const AdminDashboard: React.FC = () => {
                 key={c.id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
               >
-                <div>
-                  <div className="mb-1 flex items-center gap-2">
-                    <LevelBadge level={c.level} />
-                    <span className="text-xs font-semibold text-slate-500">{c.category}</span>
-                    <span
-                      className={`px-2.5 py-0.5 text-[10px] font-bold text-white ${TAG_SHAPE_SM} ${
-                        c.isOpen ? 'bg-emerald-700' : 'bg-slate-600'
-                      }`}
-                    >
-                      {c.isOpen ? 'Pendaftaran Buka' : 'Ditutup'}
-                    </span>
+                <div className="flex items-center gap-3">
+                  {c.posterUrl && (
+                    <img
+                      src={c.posterUrl}
+                      alt={c.title}
+                      className="h-14 w-11 shrink-0 rounded-lg border border-slate-200 object-cover"
+                    />
+                  )}
+                  <div>
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                      <LevelBadge level={c.level} label={c.levelLabel} />
+                      <span className="text-xs font-semibold text-slate-500">{c.category}</span>
+                      <span
+                        className={`px-2.5 py-0.5 text-[10px] font-bold text-white ${TAG_SHAPE_SM} ${
+                          c.isOpen ? 'bg-emerald-700' : 'bg-slate-600'
+                        }`}
+                      >
+                        {c.isOpen ? 'Pendaftaran Buka' : 'Ditutup'}
+                      </span>
+                    </div>
+                    <p className="text-sm font-extrabold text-slate-900">{c.title}</p>
+                    <p className="text-xs text-slate-500">
+                      {c.organizer} • Tenggat {c.deadlineLabel || formatDateID(c.deadline)}
+                    </p>
                   </div>
-                  <p className="text-sm font-extrabold text-slate-900">{c.title}</p>
-                  <p className="text-xs text-slate-500">
-                    {c.organizer} • Tenggat {formatDateID(c.deadline)}
-                  </p>
                 </div>
                 <div className="flex gap-2">
                   <button

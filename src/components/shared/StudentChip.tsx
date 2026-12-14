@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowUpRight } from '@phosphor-icons/react';
 import { useApp } from '../../context/AppContext';
 import type { MemberConfirmationStatus } from '../../types/simprestasi';
 import { getInitials, getStudentFromList } from '../../utils/helpers';
@@ -64,11 +63,6 @@ export const StudentChip: React.FC<StudentChipProps> = ({
       <span className="min-w-0">
         <span className="flex items-center gap-1 text-xs font-semibold text-slate-900 group-hover:text-[#0B46C6]">
           <span className="truncate">{student.name}</span>
-          <ArrowUpRight
-            size={12}
-            className="shrink-0 opacity-50 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
-            aria-hidden="true"
-          />
         </span>
         <span className="block text-[11px] text-slate-500">
           @{student.username} • {student.nim}

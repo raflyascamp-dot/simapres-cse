@@ -197,7 +197,7 @@ export const DosenDashboard: React.FC = () => {
                   }}
                   className="rounded-xl bg-[#BE123C] px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-800"
                 >
-                  Pantau di Verifikasi →
+                  Pantau di Verifikasi
                 </button>
               </div>
               <div className="space-y-2">
@@ -237,7 +237,7 @@ export const DosenDashboard: React.FC = () => {
                 onClick={() => setActiveTab('verifikasi')}
                 className="text-xs font-bold text-[#0B46C6] hover:underline"
               >
-                Buka Halaman Verifikasi →
+                Buka Halaman Verifikasi
               </button>
             </div>
 
