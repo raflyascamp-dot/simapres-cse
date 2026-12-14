@@ -51,9 +51,9 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
     <div
       className={`relative aspect-[1024/577] w-full overflow-hidden bg-[#072B82] select-none ${className}`}
     >
-      {/* Custom CSE Champions background template with toned-down mint intensity */}
+      {/* Custom CSE Champions stepped-pyramid background template (snug for solo, wide for team) */}
       <img
-        src="/cse-poster-bg.png"
+        src={arrangedMembers.length === 1 ? '/cse-poster-bg-solo.png' : '/cse-poster-bg.png'}
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70 saturate-[0.78]"
