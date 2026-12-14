@@ -13,7 +13,7 @@ interface ChampionPosterBannerProps {
 
 /**
  * Automatically composes confirmed PILKOM student half-body maroon-almet portraits
- * onto the custom 16:9 CSE Champions background template (/cse-poster-bg.png).
+ * onto a clean Deep Sapphire (#072B82) CSE Champions backdrop.
  */
 export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
   achievement,
@@ -21,7 +21,7 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
   showBadges = true,
   onOpenDetail,
 }) => {
-  const { db, openPortfolio } = useApp();
+  const { db } = useApp();
 
   const visibleMembers = achievement.pilkomMembers
     .filter((m) => m.confirmationStatus !== 'Ditolak')
@@ -46,45 +46,24 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
   })();
 
   const extraCount = Math.max(0, visibleMembers.length - 4);
-  const shortName = (fullName: string) => fullName.trim().split(/\s+/).slice(0, 2).join(' ');
 
   return (
     <div
       className={`relative aspect-[1024/577] w-full overflow-hidden bg-[#072B82] select-none ${className}`}
     >
-      {/* Custom CSE Champions background template (1024x577 / 16:9) */}
-      <img
-        src="/cse-poster-bg.png"
-        alt=""
+      {/* Subtle Deep Sapphire radial studio glow behind student portraits */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_62%,rgba(147,197,253,0.18),rgba(11,70,198,0.34)_45%,transparent_74%)]"
       />
 
-      {/* Top poster header strip inside top blue zone */}
-      <div className="relative z-20 flex items-start justify-between gap-2 px-3 pt-2.5 sm:pt-3">
-        {showBadges ? (
-          <div className="flex flex-wrap gap-1.5">
-            <RankBadge rank={achievement.rank} />
-            <LevelBadge level={achievement.level} />
-          </div>
-        ) : (
-          <span />
-        )}
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
-          {achievement.externalMembers.length > 0 && (
-            <span
-              className={`border border-white/30 bg-[#072B82]/95 px-2 py-0.5 text-[10px] font-bold text-white ${TAG_SHAPE_SM}`}
-            >
-              + Lintas Prodi
-            </span>
-          )}
-          <span
-            className={`border border-[#38BDF8]/40 bg-[#051E5E]/90 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-[#2DD4BF] ${TAG_SHAPE_SM}`}
-          >
-            CSE {achievement.year}
-          </span>
+      {/* Top poster header strip (Rank & Level only) */}
+      {showBadges && (
+        <div className="relative z-20 flex flex-wrap items-start gap-1.5 px-3 pt-2.5 sm:pt-3">
+          <RankBadge rank={achievement.rank} />
+          <LevelBadge level={achievement.level} />
         </div>
-      </div>
+      )}
 
       {/* Clickable full-banner backdrop action */}
       {onOpenDetail && (
@@ -96,8 +75,8 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
         />
       )}
 
-      {/* Composed Student Maroon-Almet Portraits centered cleanly inside teal frame */}
-      <div className="pointer-events-none absolute inset-x-[9%] bottom-0 top-[15%] z-20 flex items-end justify-center">
+      {/* Composed Student Maroon-Almet Portraits resting cleanly on the lower card divider */}
+      <div className="pointer-events-none absolute inset-x-[6%] bottom-0 top-[18%] z-20 flex items-end justify-center">
         <div
           className={`flex h-full items-end justify-center ${
             arrangedMembers.length === 1
@@ -135,10 +114,10 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
                   <img
                     src={entry.student.photoUrl}
                     alt={entry.student.name}
-                    className={`${memberHeightCls} w-auto max-w-none object-contain object-bottom drop-shadow-[0_10px_18px_rgba(7,43,130,0.5)]`}
+                    className={`${memberHeightCls} w-auto max-w-none object-contain object-bottom drop-shadow-[0_12px_20px_rgba(15,23,42,0.16)]`}
                   />
                 ) : (
-                  <div className="mb-8 flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-white/60 bg-[#881337] text-lg font-extrabold text-white shadow-lg">
+                  <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-white bg-[#881337] text-lg font-extrabold text-white shadow-md">
                     {getInitials(entry.student.name)}
                   </div>
                 )}
@@ -147,30 +126,12 @@ export const ChampionPosterBanner: React.FC<ChampionPosterBannerProps> = ({
           })}
           {extraCount > 0 && (
             <span
-              className={`z-30 mb-9 ml-2 border border-white/40 bg-[#072B82] px-2 py-1 text-[11px] font-extrabold text-white shadow-md ${TAG_SHAPE_SM}`}
+              className={`z-30 mb-4 ml-1.5 border border-white bg-[#072B82] px-2 py-0.5 text-[11px] font-extrabold text-white shadow-md ${TAG_SHAPE_SM}`}
             >
               +{extraCount}
             </span>
           )}
         </div>
-      </div>
-
-      {/* Bottom Floating Student Name Tags (like CSE Champions poster) */}
-      <div className="absolute inset-x-3 bottom-2 z-30 flex flex-wrap items-center justify-center gap-1.5">
-        {visibleMembers.slice(0, 3).map((entry) => (
-          <button
-            key={entry.student.id}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              openPortfolio(entry.student.id);
-            }}
-            title={`Buka Portofolio ${entry.student.name}`}
-            className={`border border-[#38BDF8]/50 bg-[#072B82]/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-md transition-transform hover:scale-105 hover:bg-[#0B46C6] ${TAG_SHAPE_SM}`}
-          >
-            {shortName(entry.student.name)}
-          </button>
-        ))}
       </div>
     </div>
   );

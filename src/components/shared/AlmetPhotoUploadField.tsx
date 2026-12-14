@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Camera, MagicWand, Trash } from '@phosphor-icons/react';
-import { TAG_SHAPE_SM, stripWhiteBackgroundToPng } from '../../utils/helpers';
+import { stripWhiteBackgroundToPng } from '../../utils/helpers';
 
 interface AlmetPhotoUploadFieldProps {
   photoUrl?: string;
@@ -44,39 +44,35 @@ export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        {/* Live Preview on Custom CSE Champions Poster Backdrop */}
+        {/* Live Preview on Deep Sapphire Backdrop */}
         <div
           className={`relative aspect-[1024/577] shrink-0 overflow-hidden rounded-xl bg-[#072B82] shadow-md ${
             compact ? 'w-44' : 'w-52 sm:w-56'
           }`}
         >
-          <img
-            src="/cse-poster-bg.png"
-            alt=""
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_62%,rgba(147,197,253,0.18),rgba(11,70,198,0.34)_45%,transparent_74%)]"
           />
 
-          <div className="relative z-10 flex h-full items-end justify-center px-4 pt-[16%]">
+          <div
+            className={`relative z-10 flex h-full justify-center px-4 ${
+              photoUrl ? 'items-end pt-[14%]' : 'items-center'
+            }`}
+          >
             {photoUrl ? (
               <img
                 src={photoUrl}
                 alt={`Preview ${studentName}`}
-                className="h-[92%] w-auto object-contain object-bottom drop-shadow-[0_8px_14px_rgba(7,43,130,0.5)]"
+                className="h-[92%] w-auto object-contain object-bottom drop-shadow-[0_10px_18px_rgba(3,15,48,0.55)]"
               />
             ) : (
-              <div className="mb-7 flex flex-col items-center text-center text-[#051E5E]">
-                <Camera size={20} weight="duotone" aria-hidden="true" />
-                <span className="mt-0.5 text-[10px] font-extrabold">Belum ada foto</span>
+              <div className="flex flex-col items-center text-center text-blue-100">
+                <Camera size={22} weight="duotone" aria-hidden="true" />
+                <span className="mt-1 text-[10px] font-extrabold">Belum ada foto</span>
               </div>
             )}
           </div>
-
-          <span
-            className={`absolute bottom-1.5 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap border border-[#38BDF8]/50 bg-[#072B82]/95 px-2 py-0.5 text-[9px] font-bold text-white ${TAG_SHAPE_SM}`}
-          >
-            {studentName.trim().split(/\s+/).slice(0, 2).join(' ') || 'Mahasiswa PILKOM'}
-          </span>
         </div>
 
         {/* Upload & Transparent Helper Controls */}
@@ -87,8 +83,8 @@ export const AlmetPhotoUploadField: React.FC<AlmetPhotoUploadFieldProps> = ({
             </p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
               Otomatis dipakai untuk merangkai <strong>Kartu Juara CSE Champions</strong> setelah
-              prestasi terverifikasi. Wajib <strong>PNG transparan</strong> agar menyatu dengan
-              latar poster biru-teal.
+              prestasi terverifikasi. Wajib <strong>PNG transparan</strong> agar menyatu mulus
+              dengan latar biru poster kartu prestasi.
             </p>
           </div>
 

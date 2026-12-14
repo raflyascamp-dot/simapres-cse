@@ -643,8 +643,8 @@ export const GuestPortal: React.FC = () => {
               portofolio digital siap pakai.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative w-full sm:w-64 md:w-72">
+          <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+            <div className="relative w-full sm:w-64">
               <label htmlFor="student-dir-search" className="sr-only">
                 Cari akun mahasiswa PILKOM
               </label>
@@ -824,7 +824,7 @@ export const GuestPortal: React.FC = () => {
                   onClick={() => comp.posterUrl && setPosterModalComp(comp)}
                   disabled={!comp.posterUrl}
                   aria-label={`Perbesar poster ${comp.title}`}
-                  className={`group relative aspect-[3/4] w-full shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 ${
+                  className={`group relative aspect-[3/4] w-full shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:self-start ${
                     compCols === 3 ? 'sm:w-36' : 'sm:w-44 md:w-48'
                   }`}
                 >
