@@ -4,15 +4,16 @@ Agar data awal di website (dan nanti di database **MySQL Laragon / Laravel**) la
 
 ---
 
-## Cara 1: Isi File Template di Folder Ini (Excel / Google Sheets / VS Code)
-1. Buka dan isi file CSV berikut (hapus baris contoh jika tidak dipakai):
+## Cara 1: Isi File Template di Folder Ini (Excel `.xlsx` atau CSV)
+- **Paling Praktis (Microsoft Excel / Google Sheets):** Buka **`DATA_DEFAULT_PILKOM.xlsx`** di folder ini. Semua sheet (`Panduan`, `1_Mahasiswa`, `2_Prestasi`, `3_Info_Lomba`, `4_Dosen_PILKOM`) sudah rapi dengan kolom Teks (NIM/NIP tidak terpotong) dan dropdown pilihan valid.
+- **Atau versi CSV terpisah** (hapus baris contoh jika tidak dipakai):
    - **`1_mahasiswa.csv`** — Daftar akun mahasiswa PILKOM (nama, NIM, angkatan, username, dll).
    - **`2_prestasi.csv`** — Riwayat prestasi mahasiswa yang sudah diraih untuk tampil di *Hall of Fame* & Portofolio akun.
    - **`3_info_lomba.csv`** *(opsional)* — Daftar info lomba terbaru yang sedang buka.
    - **`4_dosen_pilkom.csv`** *(opsional)* — Sudah berisi 15 dosen PILKOM; silakan koreksi NIP/email/ejaan nama jika ada yang kurang tepat atau tambah dosen baru.
 2. **Foto Almet PNG:** Taruh file foto setengah badan berjas almet maroon UPI (`.png` transparan, atau `.jpg`/`.png` latar polos nanti dibantu bersihkan) ke folder:
    `data-template/foto-almet/`
-   Samakan nama filenya dengan kolom `nama_file_foto_almet` di `1_mahasiswa.csv` (contoh: `2304128_raka.png`).
+   Samakan nama filenya dengan kolom `nama_file_foto_almet` di `1_Mahasiswa` (contoh: `2304128_raka.png`).
 3. Setelah selesai, cukup ketik di chat: **"Masukkan semua data dari folder data-template ke web"**.
 
 ---
