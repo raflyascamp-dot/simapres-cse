@@ -30,6 +30,45 @@ import { ChampionPosterBanner } from '../shared/ChampionPosterBanner';
 import { LevelBadge } from '../shared/StatusBadge';
 import { StudentChip } from '../shared/StudentChip';
 
+function ColumnCountToggle<T extends number>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: readonly T[];
+  value: T;
+  onChange: (val: T) => void;
+  label: string;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="hidden shrink-0 items-center gap-1 rounded-tl-xl rounded-br-xl rounded-tr-[4px] rounded-bl-[4px] border border-slate-200/90 bg-white p-1 shadow-[0_6px_18px_rgba(11,70,198,0.06)] lg:inline-flex"
+    >
+      {options.map((opt) => {
+        const active = value === opt;
+        return (
+          <button
+            key={opt}
+            type="button"
+            onClick={() => onChange(opt)}
+            aria-pressed={active}
+            className={`rounded-tl-lg rounded-br-lg rounded-tr-[3px] rounded-bl-[3px] px-2.5 py-1 text-xs font-bold transition-colors ${
+              active
+                ? 'bg-[#072B82] text-white'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            {opt} / baris
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export const GuestPortal: React.FC = () => {
   const {
     db,
@@ -46,6 +85,9 @@ export const GuestPortal: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<CompetitionCategory | 'Semua'>('Semua');
   const [studentSearch, setStudentSearch] = useState('');
   const [posterModalComp, setPosterModalComp] = useState<CompetitionInfo | null>(null);
+  const [hofCols, setHofCols] = useState<3 | 4>(3);
+  const [dirCols, setDirCols] = useState<3 | 4>(3);
+  const [compCols, setCompCols] = useState<2 | 3>(2);
 
   const verifiedAchievements = useMemo(
     () => db.achievements.filter((a) => a.status === 'Terverifikasi'),
@@ -382,6 +424,12 @@ export const GuestPortal: React.FC = () => {
               menjadi kartu CSE Champions. Klik nama mahasiswa untuk membuka portofolio lengkapnya.
             </p>
           </div>
+          <ColumnCountToggle
+            options={[3, 4] as const}
+            value={hofCols}
+            onChange={setHofCols}
+            label="Jumlah kartu Hall of Fame per baris"
+          />
         </div>
 
         {/* Filter Bar */}
@@ -491,7 +539,11 @@ export const GuestPortal: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={`grid grid-cols-1 md:grid-cols-2 ${
+              hofCols === 4 ? 'gap-4 lg:grid-cols-4' : 'gap-5 lg:grid-cols-3'
+            }`}
+          >
             {filteredAchievements.map((ach) => (
               <article
                 key={ach.id}
@@ -504,7 +556,7 @@ export const GuestPortal: React.FC = () => {
                     onOpenDetail={() => openAchievementDetail(ach.id)}
                   />
 
-                  <div className="p-5">
+                  <div className={hofCols === 4 ? 'p-4' : 'p-5'}>
                     <span
                       className={`inline-block bg-[#072B82] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white ${TAG_SHAPE_SM}`}
                     >
@@ -556,7 +608,11 @@ export const GuestPortal: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-5 py-3">
+                <div
+                  className={`flex items-center justify-between border-t border-slate-100 bg-slate-50/70 ${
+                    hofCols === 4 ? 'px-4 py-2.5' : 'px-5 py-3'
+                  }`}
+                >
                   <span className="truncate pr-2 text-[11px] text-slate-500">
                     Pembimbing: <strong className="text-slate-700">{ach.advisor.name}</strong>
                   </span>
@@ -587,27 +643,39 @@ export const GuestPortal: React.FC = () => {
               portofolio digital siap pakai.
             </p>
           </div>
-          <div className="relative w-full md:w-72">
-            <label htmlFor="student-dir-search" className="sr-only">
-              Cari akun mahasiswa PILKOM
-            </label>
-            <MagnifyingGlass
-              size={16}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <input
-              id="student-dir-search"
-              type="text"
-              value={studentSearch}
-              onChange={(e) => setStudentSearch(e.target.value)}
-              placeholder="Cari nama, @username, NIM, minat..."
-              className="w-full rounded-[14px] border border-slate-200/90 bg-white py-2.5 pl-9 pr-3.5 text-xs text-slate-900 shadow-2xs"
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative w-full sm:w-64 md:w-72">
+              <label htmlFor="student-dir-search" className="sr-only">
+                Cari akun mahasiswa PILKOM
+              </label>
+              <MagnifyingGlass
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                id="student-dir-search"
+                type="text"
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+                placeholder="Cari nama, @username, NIM, minat..."
+                className="w-full rounded-[14px] border border-slate-200/90 bg-white py-2.5 pl-9 pr-3.5 text-xs text-slate-900 shadow-2xs"
+              />
+            </div>
+            <ColumnCountToggle
+              options={[3, 4] as const}
+              value={dirCols}
+              onChange={setDirCols}
+              label="Jumlah kartu Direktori Talenta per baris"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={`grid grid-cols-1 gap-4 md:grid-cols-2 ${
+            dirCols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+          }`}
+        >
           {filteredStudents.map((stu) => {
             const count = verifiedAchievements.filter(
               (a) => a.submitterStudentId === stu.id || isStudentInRecord(a, stu.id, true)
@@ -622,7 +690,9 @@ export const GuestPortal: React.FC = () => {
                   type="button"
                   onClick={() => openPortfolio(stu.id)}
                   aria-label={`Buka portofolio ${stu.name}`}
-                  className="flex aspect-[1080/1250] w-32 shrink-0 items-end justify-center self-end pl-2 pt-2 sm:w-36 lg:w-[152px]"
+                  className={`flex aspect-[1080/1250] shrink-0 items-end justify-center self-end pl-2 pt-2 ${
+                    dirCols === 4 ? 'w-32 sm:w-36 lg:w-28' : 'w-32 sm:w-36 lg:w-[152px]'
+                  }`}
                 >
                   {stu.photoUrl ? (
                     <img
@@ -637,11 +707,19 @@ export const GuestPortal: React.FC = () => {
                   )}
                 </button>
 
-                {/* Right Details Column (shifted slightly right for wider 1080x1250 portrait space) */}
-                <div className="flex min-w-0 flex-1 flex-col justify-between py-4 pl-3 pr-4">
+                {/* Right Details Column */}
+                <div
+                  className={`flex min-w-0 flex-1 flex-col justify-between ${
+                    dirCols === 4 ? 'py-3 pl-2 pr-3' : 'py-4 pl-3 pr-4'
+                  }`}
+                >
                   <div>
                     <div className="flex items-center gap-1">
-                      <h3 className="truncate text-[15px] font-bold tracking-tight text-slate-900">
+                      <h3
+                        className={`truncate font-bold tracking-tight text-slate-900 ${
+                          dirCols === 4 ? 'text-[14px]' : 'text-[15px]'
+                        }`}
+                      >
                         {stu.name}
                       </h3>
                       {count > 0 && (
@@ -684,7 +762,9 @@ export const GuestPortal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openPortfolio(stu.id)}
-                      className="inline-flex items-center justify-center rounded-tl-xl rounded-br-xl rounded-tr-[4px] rounded-bl-[4px] bg-[#072B82] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#0B46C6]"
+                      className={`inline-flex items-center justify-center rounded-tl-xl rounded-br-xl rounded-tr-[4px] rounded-bl-[4px] bg-[#072B82] font-bold text-white transition-colors hover:bg-[#0B46C6] ${
+                        dirCols === 4 ? 'px-2.5 py-1 text-[10.5px]' : 'px-3 py-1.5 text-[11px]'
+                      }`}
                     >
                       Portofolio
                     </button>
@@ -708,9 +788,19 @@ export const GuestPortal: React.FC = () => {
               mendaftarkan delegasi tim maupun individu.
             </p>
           </div>
+          <ColumnCountToggle
+            options={[2, 3] as const}
+            value={compCols}
+            onChange={setCompCols}
+            label="Jumlah kartu Info Lomba per baris"
+          />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div
+          className={`grid grid-cols-1 ${
+            compCols === 3 ? 'gap-4 md:grid-cols-2 lg:grid-cols-3' : 'gap-5 lg:grid-cols-2'
+          }`}
+        >
           {db.competitions.map((comp) => {
             const daysLeft = getDaysUntil(comp.deadline);
             const hasNumericDays = !Number.isNaN(daysLeft);
@@ -724,7 +814,9 @@ export const GuestPortal: React.FC = () => {
             return (
               <div
                 key={comp.id}
-                className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs transition-all hover:border-[#0B46C6]/40 hover:shadow-md sm:flex-row sm:items-stretch"
+                className={`flex flex-col rounded-2xl border border-slate-200 bg-white shadow-2xs transition-all hover:border-[#0B46C6]/40 hover:shadow-md sm:flex-row sm:items-stretch ${
+                  compCols === 3 ? 'gap-3.5 p-3.5' : 'gap-4 p-4'
+                }`}
               >
                 {/* Left Portrait / A4 Poster */}
                 <button
@@ -732,7 +824,9 @@ export const GuestPortal: React.FC = () => {
                   onClick={() => comp.posterUrl && setPosterModalComp(comp)}
                   disabled={!comp.posterUrl}
                   aria-label={`Perbesar poster ${comp.title}`}
-                  className="group relative aspect-[3/4] w-full shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:w-44 md:w-48"
+                  className={`group relative aspect-[3/4] w-full shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 ${
+                    compCols === 3 ? 'sm:w-36' : 'sm:w-44 md:w-48'
+                  }`}
                 >
                   {comp.posterUrl ? (
                     <img
@@ -774,7 +868,11 @@ export const GuestPortal: React.FC = () => {
                       </span>
                     </div>
 
-                    <h3 className="mt-2.5 text-base font-extrabold leading-snug text-slate-900">
+                    <h3
+                      className={`font-extrabold leading-snug text-slate-900 ${
+                        compCols === 3 ? 'mt-2 text-sm' : 'mt-2.5 text-base'
+                      }`}
+                    >
                       {comp.title}
                     </h3>
                     <p className="mt-0.5 text-xs font-bold text-[#0B46C6]">{comp.organizer}</p>
@@ -783,7 +881,9 @@ export const GuestPortal: React.FC = () => {
                       {branches.map((branch) => (
                         <span
                           key={branch}
-                          className={`bg-[#072B82] px-2.5 py-0.5 text-[11px] font-bold text-white ${TAG_SHAPE_SM}`}
+                          className={`bg-[#072B82] font-bold text-white ${TAG_SHAPE_SM} ${
+                            compCols === 3 ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
+                          }`}
                         >
                           {branch}
                         </span>
