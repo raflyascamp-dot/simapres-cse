@@ -539,6 +539,53 @@ export const MahasiswaDashboard: React.FC = () => {
     setRecAchievementId('');
   };
 
+  const isAchievementLeader = (a: Achievement) => {
+    const hasDesignatedKetua = a.pilkomMembers.some((m) => m.roleInTeam === 'Ketua');
+    return hasDesignatedKetua
+      ? a.pilkomMembers.some(
+          (m) => m.studentId === currentStudent.id && m.roleInTeam === 'Ketua'
+        )
+      : a.submitterStudentId === currentStudent.id;
+  };
+
+  const renderHallOfFameDeleteControl = (a: Achievement) => {
+    if (!isAchievementLeader(a) || a.status !== 'Terverifikasi') return null;
+    if (confirmDeleteAchId === a.id) {
+      return (
+        <div className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs">
+          <span className="font-semibold text-rose-900">Hapus dari Hall of Fame?</span>
+          <button
+            type="button"
+            onClick={() => {
+              deleteAchievement(a.id);
+              setConfirmDeleteAchId(null);
+            }}
+            className="rounded-lg bg-[#BE123C] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-rose-800"
+          >
+            Ya, Hapus
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmDeleteAchId(null)}
+            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Batal
+          </button>
+        </div>
+      );
+    }
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirmDeleteAchId(a.id)}
+        className="inline-flex items-center gap-1 rounded-xl border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+      >
+        <Trash size={14} aria-hidden="true" />
+        Hapus Hall of Fame
+      </button>
+    );
+  };
+
   const trackingItems = useMemo(() => {
     const items = [
       ...myDelegations.map((d) => ({
@@ -1078,16 +1125,19 @@ export const MahasiswaDashboard: React.FC = () => {
                         <p className="text-xs text-slate-500">{item.subtitle}</p>
                       </div>
 
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {item.kind === 'prestasi' && item.achievement && (
-                          <button
-                            type="button"
-                            onClick={() => openAchievementDetail(item.achievement!.id)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                          >
-                            <Certificate size={14} aria-hidden="true" />
-                            Detail &amp; Sertifikat
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openAchievementDetail(item.achievement!.id)}
+                              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                            >
+                              <Certificate size={14} aria-hidden="true" />
+                              Detail &amp; Sertifikat
+                            </button>
+                            {renderHallOfFameDeleteControl(item.achievement)}
+                          </>
                         )}
                         {canEditDelegation && (
                           <button
@@ -1740,12 +1790,7 @@ export const MahasiswaDashboard: React.FC = () => {
           {/* Reported Achievements List */}
           <div className="space-y-3">
             {myAchievements.map((a) => {
-              const hasDesignatedKetua = a.pilkomMembers.some((m) => m.roleInTeam === 'Ketua');
-              const isLeader = hasDesignatedKetua
-                ? a.pilkomMembers.some(
-                    (m) => m.studentId === currentStudent.id && m.roleInTeam === 'Ketua'
-                  )
-                : a.submitterStudentId === currentStudent.id;
+              const isLeader = isAchievementLeader(a);
               const eligibility = isEligibleForSksConversion(a);
               return (
                 <div
@@ -1815,39 +1860,7 @@ export const MahasiswaDashboard: React.FC = () => {
                           </button>
                         </>
                       )}
-                      {isLeader && a.status === 'Terverifikasi' && (
-                        confirmDeleteAchId === a.id ? (
-                          <div className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs">
-                            <span className="font-semibold text-rose-900">Hapus dari Hall of Fame?</span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                deleteAchievement(a.id);
-                                setConfirmDeleteAchId(null);
-                              }}
-                              className="rounded-lg bg-[#BE123C] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-rose-800"
-                            >
-                              Ya, Hapus
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteAchId(null)}
-                              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
-                            >
-                              Batal
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteAchId(a.id)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
-                          >
-                            <Trash size={14} aria-hidden="true" />
-                            Hapus Hall of Fame
-                          </button>
-                        )
-                      )}
+                      {renderHallOfFameDeleteControl(a)}
                     </div>
                   </div>
 
